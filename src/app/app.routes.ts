@@ -48,6 +48,8 @@ export const routes: Routes = [
 
   { path: 'epi/cadastro', component: EpiSeletor, data: { view: 'cadastro' }, canActivate: [tstGuard] },
 
+  { path: 'epi/avisos', loadComponent: () => import('./components/epi/configurar-avisos/configurar-avisos').then(m => m.ConfigurarAvisos), canActivate: [tstGuard] },
+
   // treinamento
   {
     path: 'treinamento',
@@ -68,6 +70,8 @@ export const routes: Routes = [
         .then((m) => m.PresencaTreinamento),
     canActivate: [tstGuard]
   },
+
+
 
   // treinamento - historico
   {

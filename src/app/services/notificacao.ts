@@ -1,7 +1,7 @@
 import {AuthService} from './auth/auth';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, tap, forkJoin, map } from 'rxjs';
+import { Observable, tap, map, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 export interface EpiMonitorado {
@@ -27,7 +27,7 @@ export class NotificacaoService {
 
   private readonly http = inject(HttpClient);
   private readonly apiAvisos = `${environment.apiUrl}/dias-notificacao`;
-  private endpoint(norma:boolean){return this.apiAvisos+(norma?'-treinamentos':'-epis');}
+  private endpoint(_norma:boolean){return this.apiAvisos+'-epis';}
   private converter(r:{id:number;ca?:number;nr?:number;diasAviso:number},isNorma:boolean):RegraAviso{return {id:r.id,caOuNr:String(isNorma?r.nr:r.ca),diasAviso:r.diasAviso,isNorma};}
   private readonly regrasAvisoState = signal<RegraAviso[]>([]);
   readonly regrasAviso = this.regrasAvisoState.asReadonly();
@@ -57,10 +57,11 @@ export class NotificacaoService {
 
 
   carregarRegrasAviso(): Observable<RegraAviso[]> {
-    return forkJoin([this.http.get<any[]>(this.endpoint(false)),this.http.get<any[]>(this.endpoint(true))]).pipe(map(([epis,nrs])=>[...epis.map(r=>this.converter(r,false)),...nrs.map(r=>this.converter(r,true))]),tap(regras=>this.regrasAvisoState.set(regras)));
+    return this.http.get<any[]>(this.endpoint(false)).pipe(map(epis=>epis.map(r=>this.converter(r,false))),tap(regras=>this.regrasAvisoState.set(regras)));
   }
 
   obterDiasAviso(caOuNr: string, isNorma: boolean): number {
+    if (isNorma) return this.diasPadrao;
     const chave = this.normalizarCaOuNr(caOuNr);
     if(!this.auth.podeVerAdministracao())return this.avisosProprios.get(chave)??30;
     return this.regrasAvisoState().find(
@@ -69,6 +70,7 @@ export class NotificacaoService {
   }
 
   salvarRegraAviso(regra: Omit<RegraAviso, 'id'>): Observable<RegraAviso> {
+    if (regra.isNorma) return throwError(() => new Error('Avisos de treinamento não são configuráveis.'));
     const chave = this.normalizarCaOuNr(regra.caOuNr);
     const existente = this.regrasAvisoState().find(
       (item) => item.isNorma === regra.isNorma && this.normalizarCaOuNr(item.caOuNr) === chave,
@@ -88,6 +90,7 @@ export class NotificacaoService {
   }
 
   excluirRegraAviso(id: number, isNorma: boolean): Observable<void> {
+    if (isNorma) return throwError(() => new Error('Avisos de treinamento não são configuráveis.'));
     return this.http.delete<void>(`${this.endpoint(isNorma)}/${id}`).pipe(
       tap(() => this.regrasAvisoState.update((regras) => regras.filter((item) => !(item.id === id && item.isNorma === isNorma)))),
     );

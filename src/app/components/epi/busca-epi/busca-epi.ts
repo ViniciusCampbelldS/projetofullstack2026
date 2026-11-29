@@ -68,6 +68,7 @@ export class BuscaEpi implements OnInit {
   erroSugestoes='';
   indiceSugestao=-1;
   private caSelecionado='';
+  get nomeDoCaBloqueado(): boolean { return this.modoCadastro && !!this.caSelecionado && Number(this.caSelecionado) === Number(this.form.ca); }
   private readonly caBusca=new Subject<string>();
   private readonly destroyRef=inject(DestroyRef);
   constructor(){
@@ -75,13 +76,20 @@ export class BuscaEpi implements OnInit {
       this.sugestoesCa=[];this.indiceSugestao=-1;this.erroSugestoes='';
       if(!this.modoCadastro || !/^\d+$/.test(ca)){this.carregandoSugestoes=false;return of([]);}
       this.carregandoSugestoes=true;
-      return timer(250).pipe(switchMap(()=>this.epiService.sugestoes(ca)),catchError(()=>{this.erroSugestoes='Não foi possível buscar o CA. Você pode preencher o nome manualmente.';return of([]);}),finalize(()=>this.carregandoSugestoes=false));
-    }),takeUntilDestroyed(this.destroyRef)).subscribe(items=>this.sugestoesCa=items);
+      return timer(250).pipe(switchMap(()=>this.epiService.sugestoes(ca)),catchError(()=>{this.erroSugestoes='Não foi possível verificar o CA. Tente novamente antes de salvar.';return of([]);}),finalize(()=>this.carregandoSugestoes=false));
+    }),takeUntilDestroyed(this.destroyRef)).subscribe(items=>{
+      this.sugestoesCa=items;
+      const exato=items.find(item=>Number(item.ca)===Number(this.form.ca) && !!item.nome?.trim());
+      if(exato){ this.form.nome=exato.nome; this.caSelecionado=String(exato.ca); }
+    });
   }
   alterarCa(){
-    if(this.caSelecionado && this.caSelecionado!==this.form.ca){this.form.nome='';this.caSelecionado='';}
-    this.caBusca.next(this.form.ca.trim());if(!this.modoCadastro)this.aplicarFiltros();
+    if(this.caSelecionado && Number(this.caSelecionado)!==Number(this.form.ca)){this.form.nome='';this.caSelecionado='';}
+    const ca=this.form.ca.trim();
+    this.caBusca.next(/^\d+$/.test(ca) && Number(ca)>0 && Number(ca)<=2147483647 ? String(Number(ca)) : '');
+    if(!this.modoCadastro)this.aplicarFiltros();
   }
+  tentarConsultarCa(){ this.caBusca.next(''); this.alterarCa(); }
   selecionarSugestao(s:{ca:number;nome:string}){this.caBusca.next('');this.form.ca=String(s.ca);this.form.nome=s.nome;this.caSelecionado=this.form.ca;this.sugestoesCa=[];this.indiceSugestao=-1;}
   navegarSugestoes(e:KeyboardEvent){
     if(e.key==='Escape'){this.caBusca.next('');return;}
@@ -131,6 +139,7 @@ export class BuscaEpi implements OnInit {
 
   get podeSalvar(): boolean {
     return Boolean(
+      (!this.modoCadastro || (!this.carregandoSugestoes && !this.erroSugestoes)) &&
       this.form.nome.trim() &&
       /^\d+$/.test(this.form.ca.trim()) && Number(this.form.ca)>0 && Number(this.form.ca)<=2147483647 &&
       this.form.lote.trim() &&

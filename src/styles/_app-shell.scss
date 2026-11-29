@@ -833,8 +833,24 @@ nav {
 
 /* Mantém todo o painel acessível em telas baixas e estreitas. */
 .notification-panel { max-height: min(80vh, 720px); overflow-y: auto; overscroll-behavior: contain; }
-.notification-config, .notification-rule { min-width: 0; }
-.notification-rule span { overflow-wrap: anywhere; }
-@media (max-width: 620px) { .notification-panel { max-height: calc(100dvh - 96px); } }
+.notification-config, .notification-rule, .notification-list, .notification-item-content { min-width: 0; }
+.notification-rule span, .notification-item-content { overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+	.notification-panel {
+		top: 64px;
+		right: 12px;
+		left: 12px;
+		max-height: calc(100dvh - 76px);
+	}
+
+	.notification-list { max-height: none; overflow: visible; }
+	.notification-config { padding: 12px; }
+	.notification-rule { grid-template-columns: minmax(0, 1fr) auto auto; }
+}
+
+@media (max-width: 320px) {
+	.notification-rule { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.notification-rule span { grid-column: 1 / -1; }
+}
 
 .logout-link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

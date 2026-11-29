@@ -88,6 +88,7 @@
             <li>
               <a class="dropdown-item" [routerLink]="rotaEpiEntrega">Entrega de EPIs</a>
             </li>
+            <li><a class="dropdown-item" routerLink="/epi/avisos">Configurar aviso prévio</a></li>
             <li>
               <a class="dropdown-item" [routerLink]="rotaEpiHistorico">Historico de Alteracoes</a>
             </li>
@@ -150,61 +151,8 @@
             <strong>Notificacoes</strong>
             <span>Avisos de vencimento</span>
           </div>
-
-          <button
-            type="button"
-            class="notification-settings"
-            (click)="alternarConfiguracao($event)"
-            aria-label="Configurar notificacoes"
-          >
-            <i class="bi bi-gear-fill"></i>
-          </button>
         </div>
-
-        @if (configuracaoAberta) {
-          <div class="notification-config">
-            <strong class="config-title">Configurar aviso previo</strong>
-
-            <label for="regraCaOuNr">CA ou NR</label>
-
-            <div class="days-input">
-              <input id="regraCaOuNr" type="text" maxlength="15" [(ngModel)]="regraCaOuNr" />
-            </div>
-
-            <label for="isNorma">Tipo do código</label>
-            <select id="isNorma" class="form-select" [(ngModel)]="isNorma">
-              <option [ngValue]="false">CA de EPI</option>
-              <option [ngValue]="true">Número de NR</option>
-            </select>
-
-            <label for="diasAviso">Avisar com antecedencia</label>
-
-            <div class="days-input">
-              <input id="diasAviso" type="number" min="1" step="1" [(ngModel)]="diasAviso" />
-              <span>dias de antecedencia</span>
-            </div>
-
-            @if (erroConfiguracaoAviso) {
-              <span class="notification-config-error" role="alert">{{ erroConfiguracaoAviso }}</span>
-            }
-
-            <button class="save-notification-config" type="button" (click)="salvarRegraAviso($event)">
-              <i class="bi bi-check-lg"></i>
-              Salvar regra
-            </button>
-
-            <div class="notification-rules">
-              @for (regra of regrasAviso; track (regra.isNorma ? "nr-" : "ca-") + regra.id) {
-                <div class="notification-rule">
-                  <span><strong>{{ regra.isNorma ? 'NR' : 'CA' }} {{ regra.caOuNr }}</strong> · {{ regra.diasAviso }} dias</span>
-                  <button type="button" (click)="editarRegraAviso(regra)">Editar</button>
-                  <button type="button" (click)="excluirRegraAviso(regra, $event)">Excluir</button>
-                </div>
-              }
-            </div>
-          </div>
-        } @else {
-          @if (totalNotificacoes === 0) {
+        @if (totalNotificacoes === 0) {
             <div class="notification-empty">
               <i class="bi bi-check-circle-fill"></i>
               <strong>Nenhum vencimento proximo</strong>
@@ -240,8 +188,7 @@
               }
             </div>
           }
-        }
-      </div>
+        </div>
     }
   </div>
 

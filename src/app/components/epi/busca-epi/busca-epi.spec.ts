@@ -15,14 +15,26 @@ describe('Cadastro e autocomplete EPI',()=>{
   fixture=TestBed.createComponent(BuscaEpi);component=fixture.componentInstance;component.modoCadastro=true;http=TestBed.inject(HttpTestingController);fixture.detectChanges();http.expectOne(base+'/epis').flush([]);
  });
  afterEach(()=>{http.verify();fixture.destroy();});
- it('cancela consulta antiga e preenche nome selecionado sem bloquear nome manual',async()=>{
+ it('cancela consulta antiga e bloqueia o nome selecionado, liberando-o para novo CA',async()=>{
   component.form.ca='1';component.alterarCa();await new Promise(resolve=>setTimeout(resolve,280));
   const old=http.expectOne(base+'/epis/sugestoes?ca=1');
   component.form.ca='12';component.alterarCa();expect(old.cancelled).toBe(true);
   await new Promise(resolve=>setTimeout(resolve,280));http.expectOne(base+'/epis/sugestoes?ca=12').flush([{ca:12345,nome:'Capacete'}]);
-  component.selecionarSugestao(component.sugestoesCa[0]);expect(component.form.ca).toBe('12345');expect(component.form.nome).toBe('Capacete');
-  component.form.ca='99';component.alterarCa();expect(component.form.nome).toBe('');
+  component.selecionarSugestao(component.sugestoesCa[0]);expect(component.form.ca).toBe('12345');expect(component.form.nome).toBe('Capacete');expect(component.nomeDoCaBloqueado).toBe(true);
+  component.form.ca='99';component.alterarCa();expect(component.form.nome).toBe('');expect(component.nomeDoCaBloqueado).toBe(false);
   component.form.nome='Nome manual';await new Promise(resolve=>setTimeout(resolve,280));http.expectOne(base+'/epis/sugestoes?ca=99').flush([]);expect(component.form.nome).toBe('Nome manual');
+ });
+ it('preenche e bloqueia automaticamente um CA exato digitado',async()=>{
+  component.form.ca='00123';component.alterarCa();await new Promise(resolve=>setTimeout(resolve,280));
+  http.expectOne(base+'/epis/sugestoes?ca=123').flush([{ca:123,nome:'Luva'}, {ca:1234,nome:'Outro'}]);
+  expect(component.form.nome).toBe('Luva');expect(component.nomeDoCaBloqueado).toBe(true);
+  fixture.detectChanges();expect((fixture.nativeElement.querySelector('#epi-nome') as HTMLInputElement).readOnly).toBe(true);
+ });
+ it('impede o cadastro quando a consulta do CA falha',async()=>{
+  Object.assign(component.form,{ca:'123',nome:'Manual',lote:'L1',validade:'2030-01-01',quantidade:1});component.alterarCa();
+  expect(component.podeSalvar).toBe(false);await new Promise(resolve=>setTimeout(resolve,280));
+  http.expectOne(base+'/epis/sugestoes?ca=123').flush('erro',{status:500,statusText:'Erro'});
+  expect(component.podeSalvar).toBe(false);expect(component.erroSugestoes).toBeTruthy();
  });
  it('envia quantidade como objetos físicos e impede clique duplo enquanto salva',()=>{
   Object.assign(component.form,{nome:'Capacete',ca:'12345',lote:'L1',validade:'2030-01-01',quantidade:2});component.salvarEpi();component.salvarEpi();

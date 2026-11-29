@@ -694,7 +694,7 @@ export class GerenciarFuncionarios implements OnInit {
 
 		if(!/NR[\s-]*\d+/i.test(nome)){this.nrErro="Informe o número no nome, por exemplo NR 35 - Trabalho em altura.";this.nrSalvando=false;return;}
 		const request: NrRequest = {
- id: this.nrEditandoId ?? Number(nome.match(/NR[\s-]*(\d+)/i)?.[1]), nome };
+ numero: Number(nome.match(/NR[\s-]*(\d+)/i)?.[1]), nome };
 		const operacao = id === null
 			? this.nrService.cadastrar(request)
 			: this.nrService.atualizar(id, request);

@@ -60,7 +60,7 @@ export class AlteraTreinamento implements OnInit {
     const proximo = evento.relatedTarget as Node | null;
     if (!proximo || !(evento.currentTarget as HTMLElement).contains(proximo)) this.opcoesNrTurmaVisiveis = false;
   }
-  get nrsFiltradasTurma(): NrTreinamento[] { const q=this.buscaNrTurma.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR'); return this.nrs.filter(n => `${n.id} NR-${n.id} ${n.nome}`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').includes(q)).sort((a,b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' })); }
+  get nrsFiltradasTurma(): NrTreinamento[] { const q=this.buscaNrTurma.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR'); return this.nrs.filter(n => `${n.numero} NR-${n.numero} ${n.nome}`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').includes(q)).sort((a,b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' })); }
   alterarNrTurma(id: number, marcado: boolean): void { const ids=new Set(this.nrsNovaTurma); marcado ? ids.add(id) : ids.delete(id); this.nrsNovaTurma=ids; }
   novaData = new Date().toISOString().slice(0, 10);
   novoHorario = '08:00';
@@ -78,7 +78,7 @@ export class AlteraTreinamento implements OnInit {
   get nrsFiltradas(): NrTreinamento[] {
     const normalizar = (valor: string) => valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
     const busca = normalizar(this.buscaNrFiltro.trim());
-    return this.nrs.filter(nr => normalizar(`${nr.id} NR-${nr.id} ${nr.nome}`).includes(busca)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }));
+    return this.nrs.filter(nr => normalizar(`${nr.numero} NR-${nr.numero} ${nr.nome}`).includes(busca)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }));
   }
   alterarFiltroNr(id: number, marcado: boolean): void {
     const ids = new Set(this.filtroNrIds);
@@ -164,7 +164,7 @@ export class AlteraTreinamento implements OnInit {
         this.treinamentos = [...grupos.entries()].map(([id, itens]) => {
           const primeira = itens[0];
           const vencimento = primeira.presente ? this.somarMeses(primeira.data, primeira.validadeMeses) : '';
-          return { id, nrId: primeira.nrId, nr: `NR-${String(primeira.nrId).padStart(2, '0')}`, treinamento: primeira.nrNome,
+          return { id, nrId: primeira.nrId, nr: `NR-${String(primeira.nrNumero).padStart(2, '0')}`, treinamento: primeira.nrNome,
             funcionario: itens.map((item) => item.funcionario).join(', '), aplicacao: primeira.data,
             vencimento, situacao: this.situacao(vencimento, primeira.nrId), participantes: itens };
         });

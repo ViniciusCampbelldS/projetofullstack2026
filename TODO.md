@@ -65,3 +65,9 @@ Revisado contra a branch de remoção de mocks. **[x] confirma implementação e
 - Relatos em texto já persistem na API; o que falta é anexar imagens/arquivos.
 - O backend tem endpoint de histórico e comentários; a integração frontend já existe.
 - A recuperação por e-mail real está desativada por decisão anterior (modo demonstrativo).
+
+## Alterações locais em andamento (28/11/2026)
+- [x] Interface de configuração de avisos por CA e edição do número da NR implementadas localmente; build Angular passou e 23 testes passaram em cópia isolada.
+- [ ] Validar a integração completa frontend/API/banco em ambiente publicado; suíte de backend passou com o agente Mockito configurado na cópia isolada (19 testes).
+- [ ] Publicar frontend e backend de forma coordenada; até então a versão publicada ainda usa epis.nome e pode criar registros sem atualizar o catálogo cas.
+- [ ] Após validar a versão publicada e reconciliar dados recentes, remover a coluna legada epis.nome com migração revisada.
