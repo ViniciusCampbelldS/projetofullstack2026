@@ -1,0 +1,33 @@
+<section class="avisos-page"><div class="page-shell">
+  <header class="header-area"><div>
+    <h1>Configurar aviso prévio</h1>
+    <p>Consulte os CAs e ajuste o nome do EPI e a antecedência do aviso.</p>
+  </div></header>
+
+  <section class="panel">
+    <label for="busca-ca">Buscar por CA ou nome do EPI</label>
+    <input id="busca-ca" class="form-control search-input" type="search" placeholder="Digite o número do CA ou o nome do EPI" [(ngModel)]="busca" />
+    @if (erro) { <p class="alert alert-danger" role="alert">{{erro}}</p> }
+    @if (carregando) { <p role="status">Carregando CAs...</p> }
+    <p class="table-hint">Deslize a tabela para ver todas as colunas.</p>
+    <div class="table-container" tabindex="0" role="region" aria-label="CAs cadastrados; role para ver outras colunas">
+      <table>
+        <thead><tr><th>CA</th><th>Nome do EPI</th><th>Dias de aviso</th><th>Ações</th></tr></thead>
+        <tbody>
+          @for (item of filtrados; track item.id) {
+            <tr><td>{{item.ca}}</td><td>
+              @if (editando === item.id) { <input class="form-control" aria-label="Nome do EPI" [(ngModel)]="nome" maxlength="600" /> } @else { {{item.nome || 'Não informado'}} }
+            </td><td>
+              @if (editando === item.id) { <input class="form-control days-field" aria-label="Dias de aviso" type="number" min="1" step="1" [(ngModel)]="dias" /> } @else { {{item.diasAviso}} dias }
+            </td><td><div class="actions">
+              @if (editando === item.id) {
+                <button class="btn btn-brand btn-sm" type="button" [disabled]="salvando" (click)="salvar(item)">Salvar</button>
+                <button class="btn btn-soft btn-sm" type="button" [disabled]="salvando" (click)="editando = null">Cancelar</button>
+              } @else { <button class="btn btn-outline-brand btn-sm" type="button" (click)="editar(item)"><i class="bi bi-pencil"></i> Editar</button> }
+            </div></td></tr>
+          } @empty { @if (!carregando) { <tr><td colspan="4">Nenhum CA encontrado.</td></tr> } }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div></section>

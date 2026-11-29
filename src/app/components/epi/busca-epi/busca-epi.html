@@ -4,12 +4,10 @@
 @if(exportMessage){<p role="status" class="alert alert-info">{{exportMessage}}</p>}
 <div class="panel cadastro-panel"><div class="row g-3">
 <div class="col-md-6"><label for="epi-ca">CA</label><input id="epi-ca" class="form-control" inputmode="numeric" autocomplete="off" [(ngModel)]="form.ca" (ngModelChange)="alterarCa()" (keydown)="navegarSugestoes($event)" role="combobox" [attr.aria-expanded]="sugestoesCa.length>0" aria-controls="ca-sugestoes" aria-autocomplete="list" [attr.aria-activedescendant]="indiceSugestao>=0?'ca-sugestao-'+indiceSugestao:null"/>
-@if(modoCadastro){
  @if(carregandoSugestoes){<small role="status">Buscando CA...</small>}
  @if(erroSugestoes){<small role="alert">{{erroSugestoes}}</small> <button type="button" class="btn btn-sm btn-soft" (click)="tentarConsultarCa()">Tentar novamente</button>}
  @if(sugestoesCa.length){<div id="ca-sugestoes" role="listbox" aria-label="Sugestões de CA">@for(s of sugestoesCa;track s.ca+'-'+s.nome;let i=$index){<button class="btn btn-soft w-100 text-start" type="button" role="option" [id]="'ca-sugestao-'+i" [attr.aria-selected]="i===indiceSugestao" (click)="selecionarSugestao(s)">{{s.ca}} — {{s.nome}}</button>}</div>}
  <small>Para um CA cadastrado, o nome é preenchido automaticamente.</small>
-}
 </div>
 <div class="col-md-6"><label for="epi-nome">Nome do EPI</label><input id="epi-nome" class="form-control" [(ngModel)]="form.nome" (ngModelChange)="aplicarFiltros()" [readonly]="nomeDoCaBloqueado" maxlength="600"/></div>
 <div class="col-md-6"><label for="epi-lote">Lote</label><input id="epi-lote" class="form-control" [(ngModel)]="form.lote" (ngModelChange)="aplicarFiltros()" maxlength="20"/></div>

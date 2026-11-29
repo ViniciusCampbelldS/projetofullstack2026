@@ -836,6 +836,7 @@ nav {
 .notification-config, .notification-rule, .notification-list, .notification-item-content { min-width: 0; }
 .notification-rule span, .notification-item-content { overflow-wrap: anywhere; }
 @media (max-width: 680px) {
+	.top-right-actions { backdrop-filter: none; }
 	.notification-panel {
 		top: 64px;
 		right: 12px;

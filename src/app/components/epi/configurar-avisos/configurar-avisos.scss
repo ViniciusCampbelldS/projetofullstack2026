@@ -1,0 +1,17 @@
+@use "../../../../styles/shared" as shared;
+@include shared.page-shell(".avisos-page");
+
+:host, .page-shell, .panel { min-width: 0; }
+label { display: block; margin-bottom: 6px; color: var(--mar-azul-escuro); font-weight: 700; }
+.search-input { max-width: 620px; margin-bottom: 18px; }
+.table-container { width: 100%; overflow-x: auto; border: 1px solid var(--mar-line-soft); border-radius: var(--mar-radius-md); }
+table { width: 100%; min-width: 620px; border-collapse: collapse; }
+th, td { padding: 12px 14px; border-bottom: 1px solid var(--mar-line-soft); text-align: left; vertical-align: middle; }
+th { color: var(--mar-azul-escuro); background: var(--mar-bg); font-weight: 800; }
+td:nth-child(2) { width: 48%; overflow-wrap: anywhere; }
+tr:last-child td { border-bottom: 0; }
+.days-field { min-width: 90px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.table-hint { display: none; color: var(--mar-text-secondary); font-size: .82rem; }
+@media (max-width: 680px) { .table-hint { display: block; } }

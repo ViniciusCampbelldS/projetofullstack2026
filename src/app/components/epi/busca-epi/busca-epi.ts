@@ -74,13 +74,13 @@ export class BuscaEpi implements OnInit {
   constructor(){
     this.caBusca.pipe(distinctUntilChanged(),switchMap(ca=>{
       this.sugestoesCa=[];this.indiceSugestao=-1;this.erroSugestoes='';
-      if(!this.modoCadastro || !/^\d+$/.test(ca)){this.carregandoSugestoes=false;return of([]);}
+      if(!/^\d+$/.test(ca)){this.carregandoSugestoes=false;return of([]);}
       this.carregandoSugestoes=true;
       return timer(250).pipe(switchMap(()=>this.epiService.sugestoes(ca)),catchError(()=>{this.erroSugestoes='Não foi possível verificar o CA. Tente novamente antes de salvar.';return of([]);}),finalize(()=>this.carregandoSugestoes=false));
     }),takeUntilDestroyed(this.destroyRef)).subscribe(items=>{
       this.sugestoesCa=items;
       const exato=items.find(item=>Number(item.ca)===Number(this.form.ca) && !!item.nome?.trim());
-      if(exato){ this.form.nome=exato.nome; this.caSelecionado=String(exato.ca); }
+      if(exato){ this.form.nome=exato.nome; this.caSelecionado=String(exato.ca); if(!this.modoCadastro)this.aplicarFiltros(); }
     });
   }
   alterarCa(){
@@ -90,7 +90,7 @@ export class BuscaEpi implements OnInit {
     if(!this.modoCadastro)this.aplicarFiltros();
   }
   tentarConsultarCa(){ this.caBusca.next(''); this.alterarCa(); }
-  selecionarSugestao(s:{ca:number;nome:string}){this.caBusca.next('');this.form.ca=String(s.ca);this.form.nome=s.nome;this.caSelecionado=this.form.ca;this.sugestoesCa=[];this.indiceSugestao=-1;}
+  selecionarSugestao(s:{ca:number;nome:string}){this.caBusca.next('');this.form.ca=String(s.ca);this.form.nome=s.nome;this.caSelecionado=this.form.ca;this.sugestoesCa=[];this.indiceSugestao=-1;if(!this.modoCadastro)this.aplicarFiltros();}
   navegarSugestoes(e:KeyboardEvent){
     if(e.key==='Escape'){this.caBusca.next('');return;}
     if(!this.sugestoesCa.length)return;

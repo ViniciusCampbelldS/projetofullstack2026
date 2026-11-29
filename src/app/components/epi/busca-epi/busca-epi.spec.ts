@@ -36,6 +36,14 @@ describe('Cadastro e autocomplete EPI',()=>{
   http.expectOne(base+'/epis/sugestoes?ca=123').flush('erro',{status:500,statusText:'Erro'});
   expect(component.podeSalvar).toBe(false);expect(component.erroSugestoes).toBeTruthy();
  });
+ it('preenche o nome e atualiza os resultados ao buscar por CA',async()=>{
+  component.modoCadastro=false;
+  component.epis=[{id:1,ca:'123',nome:'Luva',funcionario:'',vencimento:'01/01/2030',substituido:false,status:'Em dia',statusClass:'status-good'}];
+  component.form.ca='123';component.alterarCa();await new Promise(resolve=>setTimeout(resolve,280));
+  http.expectOne(base+'/epis/sugestoes?ca=123').flush([{ca:123,nome:'Luva'}]);
+  expect(component.form.nome).toBe('Luva');expect(component.nomeDoCaBloqueado).toBe(false);
+  expect(component.resultados.map(item=>item.id)).toEqual([1]);
+ });
  it('envia quantidade como objetos físicos e impede clique duplo enquanto salva',()=>{
   Object.assign(component.form,{nome:'Capacete',ca:'12345',lote:'L1',validade:'2030-01-01',quantidade:2});component.salvarEpi();component.salvarEpi();
   const request=http.expectOne(base+'/epis/bulk');expect(request.request.method).toBe('POST');expect(request.request.body.epis).toHaveLength(2);expect(request.request.body.epis[0].ca).toBe(12345);expect(request.request.body.epis[0].funcionarioIds).toEqual([]);
