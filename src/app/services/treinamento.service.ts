@@ -7,6 +7,7 @@ export interface TurmaTreinamento { id:number; nrId:number; data:string; horario
 export interface ParticipacaoTreinamento extends TurmaTreinamento { nrNome:string; nrNumero:number; validadeMeses:number; funcionarioId:number; funcionario:string; presente:boolean; vencimento?:string|null; documentoNome?:string|null; }
 export interface TreinamentoPortal { id:number; nr:string; nome?:string; data:string; vencimento:string; diasAviso:number; presente:boolean; }
 
+export interface SituacaoTreinamento { funcionarioId:number; funcionario:string; nrId:number; numero:number; nome:string; data:string|null; vencimento:string|null; situacao:'em_dia'|'proximo'|'vencido'; dias:number|null; }
 @Injectable({providedIn:'root'})
 export class TreinamentoService {
   private readonly http=inject(HttpClient);
@@ -14,6 +15,7 @@ export class TreinamentoService {
   listar(){return this.http.get<NrTreinamento[]>(`${environment.apiUrl}/nrs`);}
   atualizarValidade(nr:NrTreinamento,validadeMeses:number){return this.http.put<NrTreinamento>(`${environment.apiUrl}/nrs/${nr.id}`,{numero:nr.numero,nome:nr.nome,validadeMeses});}
   turmas(){return this.http.get<ParticipacaoTreinamento[]>(`${this.api}/turmas`);}
+  situacoes(todos=false){return this.http.get<SituacaoTreinamento[]>(`${environment.apiUrl}/portal/situacoes-treinamentos`,{params:{todos}});}
   meusTreinamentos(){return this.http.get<TreinamentoPortal[]>(`${environment.apiUrl}/portal/treinamentos`);}
   criarTurma(turma:{nrId:number;data:string;horario:string;funcionarioIds:number[]}){return this.http.post<TurmaTreinamento>(`${this.api}/turmas`,turma);}
   enviarDocumento(turmaId: number, arquivo: File) {

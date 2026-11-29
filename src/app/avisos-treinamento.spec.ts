@@ -8,12 +8,7 @@ describe('avisos de treinamento', () => {
     const router = {events, url:'/'} as any;
     const notif = {carregarRegrasAviso:()=>of([]), carregarEpis:()=>of([]), carregandoEpis:()=>false, erroEpis:()=>false} as any;
     const auth = {podeVerAdministracao:()=>true,isAuthenticated:()=>true,usuario:{permissoes:'ADM'}} as any;
-    const treinos = {turmas:()=>of([
-      {id:1,funcionarioId:1,presente:true,validadeMeses:12,vencimento:'2000-01-01',nrNome:'Vencido',nrNumero:18},
-      {id:2,funcionarioId:2,presente:true,validadeMeses:12,vencimento:'2000-01-01'},
-      {id:3,funcionarioId:1,presente:true,validadeMeses:null,vencimento:'2000-01-01'},
-      {id:4,funcionarioId:1,presente:false,validadeMeses:12,vencimento:'2000-01-01'},
-    ])} as any;
+    const treinos = {situacoes:()=>of([{funcionarioId:1,nrId:1,situacao:'vencido',dias:null,data:null,nome:'Vencido',numero:18},{funcionarioId:1,nrId:2,situacao:'em_dia',dias:null,data:'2025-01-01'}])} as any;
     const funcionarios = {listar:()=>of([{id:1,status:'At'},{id:2,status:'In'}])} as any;
     const app=new App(router,notif,auth,treinos,funcionarios);
     events.next(new NavigationEnd(1,'/','/'));

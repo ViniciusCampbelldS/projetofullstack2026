@@ -129,7 +129,7 @@ export class App {
      QUANTIDADE NO SINO
   ========================================= */
 
-  avisosTreinamento: Array<{id:string; nome:string; nr:string; funcionario:string; dias:number}> = [];
+  avisosTreinamento: Array<{id:string; nome:string; nr:string; funcionario:string; dias:number|null; semTreinamento:boolean}> = [];
   carregandoTreinamentos = true; erroTreinamentos = false; private consultaTreinos = 0;
   private diasTreinamento(vencimento: string | null | undefined): number | null {
     if (!vencimento) return null; const d = new Date(vencimento.slice(0,10)+'T12:00:00'); if (Number.isNaN(d.getTime())) return null;
@@ -137,18 +137,11 @@ export class App {
   }
   carregarAvisosTreinamento(): void {
     const consulta=++this.consultaTreinos; this.carregandoTreinamentos=true; this.erroTreinamentos=false; this.avisosTreinamento=[];
-    if (this.isTst) {
-      forkJoin({turmas:this.treinamentoService.turmas(),funcionarios:this.funcionarioService.listar()}).subscribe({next:({turmas,funcionarios})=>{
-        if(consulta!==this.consultaTreinos)return; const ativos=new Set(funcionarios.filter(f=>f.status==='At'||f.status==='Af').map(f=>f.id));
-        this.avisosTreinamento=turmas.flatMap((t:ParticipacaoTreinamento)=>{
-          if(!t.presente || !t.validadeMeses || !ativos.has(t.funcionarioId))return [];
-          let data=t.vencimento; if(!data){const inicio=new Date(t.data+'T12:00:00');if(Number.isNaN(inicio.getTime()))return [];inicio.setDate(inicio.getDate()+Math.round(t.validadeMeses*30.436875));data=[inicio.getFullYear(),String(inicio.getMonth()+1).padStart(2,'0'),String(inicio.getDate()).padStart(2,'0')].join('-');}
-          const dias=this.diasTreinamento(data);return dias!==null && dias<=30?[{id:t.id+':'+t.funcionarioId,nome:t.nrNome,nr:String(t.nrNumero),funcionario:t.funcionario,dias}]:[];
-        });this.carregandoTreinamentos=false;
-      },error:()=>{if(consulta===this.consultaTreinos){this.carregandoTreinamentos=false;this.erroTreinamentos=true;}}});
-    } else {
-      this.treinamentoService.meusTreinamentos().subscribe({next:(turmas:TreinamentoPortal[])=>{if(consulta!==this.consultaTreinos)return;this.avisosTreinamento=turmas.flatMap(t=>{const dias=this.diasTreinamento(t.vencimento);return t.presente && dias!==null && dias<=(t.diasAviso ?? 30)?[{id:String(t.id),nome:t.nome ?? 'Treinamento',nr:t.nr,funcionario:this.authService.usuario?.nome ?? '',dias}]:[];});this.carregandoTreinamentos=false;},error:()=>{if(consulta===this.consultaTreinos){this.carregandoTreinamentos=false;this.erroTreinamentos=true;}}});
-    }
+    this.treinamentoService.situacoes(this.isTst).subscribe({next:items=>{
+      if(consulta!==this.consultaTreinos)return;
+      this.avisosTreinamento=items.filter(t=>t.situacao!=='em_dia').map(t=>({id:t.funcionarioId+':'+t.nrId,nome:t.nome,nr:String(t.numero),funcionario:t.funcionario,dias:t.dias,semTreinamento:!t.data}));
+      this.carregandoTreinamentos=false;
+    },error:()=>{if(consulta===this.consultaTreinos){this.carregandoTreinamentos=false;this.erroTreinamentos=true;}}});
   }
   get carregandoNotificacoes(): boolean { return this.notificacaoService.carregandoEpis() || this.carregandoTreinamentos; }
   get erroNotificacoes(): boolean { return this.notificacaoService.erroEpis() || this.erroTreinamentos; }

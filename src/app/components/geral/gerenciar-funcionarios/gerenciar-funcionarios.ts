@@ -62,17 +62,12 @@ export class GerenciarFuncionarios implements OnInit {
   carregarIndicadores(): void {
     this.indicadoresCarregando = true;
     this.indicadoresErro = '';
-    forkJoin({epis: this.epiService.listar(), treinamentos: this.treinamentoService.turmas()}).subscribe({
+    forkJoin({epis: this.epiService.listar(), treinamentos: this.treinamentoService.situacoes(true)}).subscribe({
       next: ({epis, treinamentos}) => {
-        if (treinamentos.some(t => !Object.prototype.hasOwnProperty.call(t, 'vencimento'))) {
-          this.indicadoresErro = 'Atualize o backend para consultar a validade dos treinamentos.';
-          this.indicadoresCarregando = false;
-          return;
-        }
         const hoje = new Date();
         const dataHoje = `${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,'0')}-${String(hoje.getDate()).padStart(2,'0')}`;
         this.funcionariosEpiVencido = new Set(epis.filter(e => !e.dataDescarte && !e.substituido && !!e.vencimento && e.vencimento.slice(0,10) < dataHoje).flatMap(e => (e.funcionarios ?? []).map(f => f.id)));
-        this.funcionariosTreinamentoVencido = new Set(treinamentos.filter(t => t.presente && !!t.vencimento && t.vencimento.slice(0,10) < dataHoje).map(t => t.funcionarioId));
+        this.funcionariosTreinamentoVencido = new Set(treinamentos.filter(t => t.situacao === 'vencido').map(t => t.funcionarioId));
         this.indicadoresCarregando = false;
       },
       error: () => { this.indicadoresErro = 'Não foi possível carregar os indicadores de vencimento.'; this.indicadoresCarregando = false; },

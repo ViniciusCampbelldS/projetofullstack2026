@@ -33,6 +33,7 @@ describe('Indicadores de conformidade', () => {
       {id:2,aplicacao:'2000-01-01',participantes:[{funcionarioId:2,presente:true,validadeMeses:12,data:'2000-01-01',nrId:1}]},
       {id:3,aplicacao:'2000-01-01',participantes:[{funcionarioId:3,presente:true,validadeMeses:12,data:'2000-01-01',nrId:1}]}
     ] as any;
+    c.situacoesObrigatorias = [{situacao:'vencido'},{situacao:'vencido'}] as any;
     expect(c.totalTurmas).toBe(3);
     expect(c.participacoesVencidas).toBe(2);
     c.treinamentos.push({id:4,nrId:4,aplicacao:"2000-01-01",participantes:[{funcionarioId:1,presente:true,validadeMeses:null,data:"2000-01-01",nrId:4}]} as any);
@@ -43,10 +44,12 @@ describe('Indicadores de conformidade', () => {
   it('considera apenas funcionários elegíveis na visão geral', () => {
     const c = new Homepage({obterDataAtualFormatada:()=>''} as any,{usuario:{permissoes:'ADM'}, obterPerfil:()=> 'Administrador'} as any,{} as any,{} as any);
     (c as any).funcionariosElegiveis = new Set([1,3]);
+    (c as any).situacoes = [{situacao:'vencido'},{situacao:'vencido'}];
     (c as any).participacoesTreinamento = [1,2,3].map(funcionarioId => ({id:funcionarioId,funcionarioId,presente:true,validadeMeses:12,data:'2000-01-01'}));
     expect(c.totalTreinamentos).toBe(3);
     expect(c.treinamentosVencidos).toBe(2);
     (c as any).participacoesTreinamento.push({id:4,funcionarioId:1,presente:true,validadeMeses:null,data:'2000-01-01'});
+    (c as any).situacoes.push({situacao:'em_dia'});
     expect(c.treinamentosEmDia).toBe(1);
     expect(c.treinamentosVencidos).toBe(2);
   });

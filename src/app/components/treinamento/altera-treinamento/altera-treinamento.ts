@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { from, concatMap, catchError, of } from 'rxjs';
+import { from, concatMap, catchError, of, forkJoin } from 'rxjs';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -13,7 +13,7 @@ import {
 } from '../editar-treinamento-modal/editar-treinamento-modal';
 import { EmployeeSelectorModal, FuncionarioTreinamento } from '../employee-selector-modal/employee-selector-modal';
 import { SelectedEmployeesModal } from '../selected-employees-modal/selected-employees-modal';
-import { NrTreinamento, ParticipacaoTreinamento, TreinamentoService } from '../../../services/treinamento.service';
+import { NrTreinamento, ParticipacaoTreinamento, TreinamentoService, SituacaoTreinamento as SituacaoObrigatoria } from '../../../services/treinamento.service';
 import { NotificacaoService } from '../../../services/notificacao';
 
 type SituacaoTreinamento = SituacaoTreinamentoModal;
@@ -52,6 +52,7 @@ export class AlteraTreinamento implements OnInit {
   erroFuncionarios = '';
 
   treinamentos: TreinamentoRegistro[] = [];
+  situacoesObrigatorias: SituacaoObrigatoria[] = [];
   nrs: NrTreinamento[] = [];
   nrsNovaTurma = new Set<number>();
   buscaNrTurma = '';
@@ -138,9 +139,9 @@ export class AlteraTreinamento implements OnInit {
 
   get turmasAgendadas(): number { const hoje=this.hojeLocal(); return this.turmasMonitoradas.filter(t=>t.aplicacao>hoje).length; }
 
-  get participacoesProximas(): number { return this.participacoesMonitoradas.filter(p=>p.presente&&p.validadeMeses>0&&this.diasAteVencimento(p)>=0&&this.diasAteVencimento(p)<=this.notificacaoService.obterDiasAviso(String(p.nrId),true)).length; }
+  get participacoesProximas(): number { return this.situacoesObrigatorias.filter(p=>p.situacao==='proximo').length; }
 
-  get participacoesVencidas(): number { return this.participacoesMonitoradas.filter(p=>p.presente&&p.validadeMeses>0&&this.diasAteVencimento(p)<0).length; }
+  get participacoesVencidas(): number { return this.situacoesObrigatorias.filter(p=>p.situacao==='vencido').length; }
 
   private diasAteVencimento(p: ParticipacaoTreinamento): number { const d=new Date(`${p.vencimento || this.somarMeses(p.data,p.validadeMeses)}T12:00:00`);const h=new Date();h.setHours(0,0,0,0);d.setHours(0,0,0,0);return Math.floor((d.getTime()-h.getTime())/86400000); }
 
@@ -162,8 +163,9 @@ export class AlteraTreinamento implements OnInit {
   carregarTreinamentos(): void {
     this.carregandoTreinamentos = true;
     this.erroTreinamentos = '';
-    this.treinamentoService.turmas().subscribe({
-      next: (registros) => {
+    forkJoin({registros:this.treinamentoService.turmas(), situacoes:this.treinamentoService.situacoes(true)}).subscribe({
+      next: ({registros,situacoes}) => {
+        this.situacoesObrigatorias=situacoes;
         const grupos = new Map<number, ParticipacaoTreinamento[]>();
         for (const registro of registros) grupos.set(registro.id, [...(grupos.get(registro.id) ?? []), registro]);
         this.treinamentos = [...grupos.entries()].map(([id, itens]) => {

@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { TreinamentoService, ParticipacaoTreinamento, TreinamentoPortal } from '../../../services/treinamento.service';
+import { TreinamentoService, ParticipacaoTreinamento, TreinamentoPortal, SituacaoTreinamento } from '../../../services/treinamento.service';
 import { CommonModule } from '@angular/common';
 import { forkJoin } from 'rxjs';
 import { FuncionarioService } from '../../../services/funcionario.service';
@@ -26,6 +26,7 @@ export class Homepage implements OnInit {
 
 	dataHoje: string;
 	private participacoesTreinamento: ParticipacaoTreinamento[] = [];
+	private situacoes: SituacaoTreinamento[] = [];
 	private funcionariosElegiveis = new Set<number>();
 	private treinamentosPortal: TreinamentoPortal[] = [];
 	carregandoTreinamentos = false;	erroTreinamentos = '';
@@ -54,8 +55,9 @@ export class Homepage implements OnInit {
 				error: () => { this.erroTreinamentos = 'Não foi possível carregar os dados de treinamentos.'; this.carregandoTreinamentos = false; }
 			});
 		} else {
-			forkJoin({ itens: this.treinamentoService.turmas(), funcionarios: this.funcionarioService.listar() }).subscribe({
-				next: ({ itens, funcionarios }) => {
+			forkJoin({ itens: this.treinamentoService.turmas(), funcionarios: this.funcionarioService.listar(), situacoes: this.treinamentoService.situacoes(true) }).subscribe({
+				next: ({ itens, funcionarios, situacoes }) => {
+          this.situacoes = situacoes;
 					this.funcionariosElegiveis = new Set(funcionarios.filter(f => f.status === 'At' || f.status === 'Af').map(f => f.id));
 					this.participacoesTreinamento = itens;
 					this.carregandoTreinamentos = false;
@@ -86,7 +88,7 @@ export class Homepage implements OnInit {
 
 	get totalTreinamentos(): number { return this.isOperario ? this.treinamentosPortal.filter(t=>t.presente!==false).length : new Set(this.participacoesTreinamento.map(t => t.id)).size; }
   get treinosAgendados(): number { const hoje=new Date(); const dataLocal=[hoje.getFullYear(),String(hoje.getMonth()+1).padStart(2,'0'),String(hoje.getDate()).padStart(2,'0')].join('-'); return new Set(this.participacoesTreinamento.filter(p=>this.funcionariosElegiveis.has(p.funcionarioId) && p.data > dataLocal).map(p=>p.id)).size; }
-  get pendenciasTreinamentos() { return this.treinamentosMonitorados.flatMap(p => { const data=this.vencimentoTreinamento(p); if(!data)return []; const dias=this.diasAte(data); return dias<=30 ? [{...p,dias}] : []; }); }
+  get pendenciasTreinamentos() { return this.situacoes.filter(t=>t.situacao!=='em_dia').map(t=>({id:t.nrId,funcionarioId:t.funcionarioId,nrNome:t.nome,nrNumero:t.numero,funcionario:t.funcionario,dias:t.dias})); }
   get carregandoEpis(): boolean { return this.notificacaoService.carregandoEpis() || this.notificacaoService.erroEpis(); }
 
 	private vencimentoPortal(t: TreinamentoPortal): Date | null { const d=new Date(`${t.vencimento}T12:00:00`);return t.vencimento&&!Number.isNaN(d.getTime())?d:null; }
@@ -100,10 +102,10 @@ export class Homepage implements OnInit {
 	}
 	get resumoFuncionario(){const indisponivel=this.carregandoTreinamentos||!!this.erroTreinamentos;return [{rotulo:'EPIs vinculados',valor:String(this.notificacaoService.totalEpis),detalhe:'Dados da API',icone:'bi-shield-check',classe:'good'},{rotulo:'Treinamentos',valor:indisponivel?'—':String(this.totalTreinamentos),detalhe:this.carregandoTreinamentos?'Carregando':this.erroTreinamentos?'Falha na consulta':'Registros do banco',icone:'bi-journal-check',classe:'good'},{rotulo:'Pendências',valor:indisponivel?'—':String(this.pendenciasFuncionario.length),detalhe:indisponivel?'Consulta de treinamentos indisponível':'Itens que exigem atenção',icone:'bi-exclamation-triangle',classe:this.pendenciasFuncionario.length?'warning':'good'}];}
 	get totalPendenciasFuncionario(): number { return this.carregandoTreinamentos||!!this.erroTreinamentos ? 0 : this.pendenciasFuncionario.length; }
-	get treinamentosVencidos(): number { return this.treinamentosMonitorados.filter(p => { const v=this.vencimentoTreinamento(p); return v && this.diasAte(v)<0; }).length; }
-	get treinamentosProximos(): number { return this.treinamentosMonitorados.filter(p => { const v=this.vencimentoTreinamento(p); const d=v?this.diasAte(v):null; return d!==null && d>=0 && d<=this.notificacaoService.obterDiasAviso(String(p.nrId),true); }).length; }
-	get treinamentosEmDia(): number { return this.treinamentosMonitorados.length-this.treinamentosVencidos-this.treinamentosProximos; }
-	get percentualTreinamentosValidos(): number { const total=this.treinamentosMonitorados.length; return total ? Math.round((total-this.treinamentosVencidos)/total*100) : 0; }
+	get treinamentosVencidos(): number { return this.situacoes.filter(t=>t.situacao==='vencido').length; }
+	get treinamentosProximos(): number { return this.situacoes.filter(t=>t.situacao==='proximo').length; }
+	get treinamentosEmDia(): number { return this.situacoes.filter(t=>t.situacao==='em_dia').length; }
+	get percentualTreinamentosValidos(): number { const total=this.situacoes.length; return total ? Math.round((total-this.treinamentosVencidos)/total*100) : 0; }
 
 
 	// =====================================================

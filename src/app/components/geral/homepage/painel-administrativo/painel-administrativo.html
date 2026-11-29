@@ -17,17 +17,18 @@
   </section>
   <section class="botoes-pendencias" aria-label="Detalhes de pendências">
     <button class="btn btn-outline-brand" type="button" (click)="exibirEpis = !exibirEpis" [attr.aria-expanded]="exibirEpis">{{exibirEpis ? 'Ocultar' : 'Exibir'}} pendências de EPIs</button>
-    <button class="btn btn-outline-brand" type="button" (click)="exibirTreinamentos = !exibirTreinamentos" [attr.aria-expanded]="exibirTreinamentos">{{exibirTreinamentos ? 'Ocultar' : 'Exibir'}} pendências de treinamentos</button>
+
   </section>
   @if (exibirEpis) {
     @if (carregandoEpis()) { <p role="status">Carregando EPIs...</p> }
     @else { <app-painel-pendencias [totalPendencias]="totalPendencias()" [mensagemPrioridade]="mensagemPrioridade()" [episComNotificacao]="episComNotificacao()" [estaVencido]="estaVencido()" [textoVencimento]="textoVencimento()" /> }
   }
+  <section class="botoes-pendencias"><button class="btn btn-outline-brand" type="button" (click)="exibirTreinamentos = !exibirTreinamentos" [attr.aria-expanded]="exibirTreinamentos">{{exibirTreinamentos ? 'Ocultar' : 'Exibir'}} pendências de treinamentos</button></section>
   @if (exibirTreinamentos) {
     <section class="panel pendencias-treinamento"><h2>Pendências de treinamentos</h2>
       @if (carregandoTreinamentos()) { <p role="status">Carregando treinamentos...</p> }
       @else if (erroTreinamentos()) { <p role="alert">{{erroTreinamentos()}}</p> }
-      @else { @for (item of pendenciasTreinamentos(); track item.id + ':' + item.funcionarioId) { <p><strong>{{item.nrNome}}</strong> · NR {{item.nrNumero}} · {{item.funcionario}} · {{item.dias < 0 ? 'Vencido há ' + (-item.dias) + ' dia(s)' : 'Vence em ' + item.dias + ' dia(s)'}}</p> } @empty { <p>Nenhum treinamento precisa de atenção.</p> } }
+      @else { @for (item of pendenciasTreinamentos(); track item.id + ':' + item.funcionarioId) { <p><strong>{{item.nrNome}}</strong> · NR {{item.nrNumero}} · {{item.funcionario}} · {{item.dias === null ? 'Treinamento não realizado' : item.dias < 0 ? 'Vencido há ' + (-item.dias) + ' dia(s)' : 'Vence em ' + item.dias + ' dia(s)'}}</p> } @empty { <p>Nenhum treinamento precisa de atenção.</p> } }
     </section>
   }
   <app-painel-conformidade />
