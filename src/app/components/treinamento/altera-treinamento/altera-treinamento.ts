@@ -134,7 +134,7 @@ export class AlteraTreinamento implements OnInit {
   private get idsFuncionariosElegiveis(): Set<number> { return new Set(this.funcionarios.filter(f => f.status !== 'Inativo').map(f => f.id)); }
   private get turmasMonitoradas(): TreinamentoRegistro[] { const ids=this.idsFuncionariosElegiveis; return this.treinamentos.filter(t => t.participantes.some(p => ids.has(p.funcionarioId))); }
   private get participacoesMonitoradas(): ParticipacaoTreinamento[] { const ids=this.idsFuncionariosElegiveis; return this.treinamentos.flatMap(t => t.participantes).filter(p => ids.has(p.funcionarioId)); }
-  get totalTurmas(): number { return this.turmasMonitoradas.length; }
+  get totalTurmas(): number { return this.treinamentos.length; }
 
   get turmasAgendadas(): number { const hoje=this.hojeLocal(); return this.turmasMonitoradas.filter(t=>t.aplicacao>hoje).length; }
 
@@ -142,12 +142,17 @@ export class AlteraTreinamento implements OnInit {
 
   get participacoesVencidas(): number { return this.participacoesMonitoradas.filter(p=>p.presente&&p.validadeMeses>0&&this.diasAteVencimento(p)<0).length; }
 
-  private diasAteVencimento(p: ParticipacaoTreinamento): number { const d=new Date(`${this.somarMeses(p.data,p.validadeMeses)}T12:00:00`);const h=new Date();h.setHours(0,0,0,0);d.setHours(0,0,0,0);return Math.floor((d.getTime()-h.getTime())/86400000); }
+  private diasAteVencimento(p: ParticipacaoTreinamento): number { const d=new Date(`${p.vencimento || this.somarMeses(p.data,p.validadeMeses)}T12:00:00`);const h=new Date();h.setHours(0,0,0,0);d.setHours(0,0,0,0);return Math.floor((d.getTime()-h.getTime())/86400000); }
 
   private hojeLocal(): string { const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 
   get treinamentosFiltrados(): TreinamentoRegistro[] {
-    return this.treinamentos.filter((item) =>
+    const elegiveis = this.idsFuncionariosElegiveis;
+    return this.treinamentos.map(item => {
+      const vencimentos = item.participantes.filter(p => elegiveis.has(p.funcionarioId) && p.presente && p.validadeMeses > 0).map(p => p.vencimento || this.somarMeses(p.data,p.validadeMeses)).sort();
+      const vencimento = vencimentos[0] ?? "";
+      return {...item, vencimento, situacao: this.situacao(vencimento,item.nrId)};
+    }).filter((item) =>
       (!this.filtroId || String(item.id).includes(this.filtroId)) &&
       (!this.filtroData || item.aplicacao === this.filtroData) &&
       (this.filtroNrIds.size === 0 || this.filtroNrIds.has(item.nrId)) &&
@@ -163,7 +168,8 @@ export class AlteraTreinamento implements OnInit {
         for (const registro of registros) grupos.set(registro.id, [...(grupos.get(registro.id) ?? []), registro]);
         this.treinamentos = [...grupos.entries()].map(([id, itens]) => {
           const primeira = itens[0];
-          const vencimento = primeira.presente ? this.somarMeses(primeira.data, primeira.validadeMeses) : '';
+          const vencimentos = itens.filter(p => p.presente && p.validadeMeses > 0).map(p => p.vencimento || this.somarMeses(p.data, p.validadeMeses)).sort();
+          const vencimento = vencimentos[0] ?? '';
           return { id, nrId: primeira.nrId, nr: `NR-${String(primeira.nrNumero).padStart(2, '0')}`, treinamento: primeira.nrNome,
             funcionario: itens.map((item) => item.funcionario).join(', '), aplicacao: primeira.data,
             vencimento, situacao: this.situacao(vencimento, primeira.nrId), participantes: itens };

@@ -34,7 +34,7 @@
           <td>{{ l.evento.autorNome || '_' }}</td>
           @if (treinamentos) { <td>{{ l.evento.numeroNr ?? '_' }}</td> } @else { <td>{{ l.evento.registroId }}</td> }
           <td><span class="status" [ngClass]="classe(l.evento.acao)">{{ l.evento.acao }}</span></td>
-          <td class="descricao">@for (detalhe of l.detalhes; track $index; let ultimo = $last) { <span class="detalhe"><strong class="campo">{{ detalhe.campo }}:</strong><span class="valor">@if (detalhe.antes !== undefined) { {{ detalhe.antes }} → } {{ detalhe.depois }}</span>@if (!ultimo) {; } </span> }</td>
+          <td class="descricao">@for (detalhe of l.detalhes; track $index; let ultimo = $last) { <span class="detalhe"><strong class="campo">{{ detalhe.campo }}:</strong>@if (detalhe.antes !== undefined) {<span class="valor">{{ detalhe.antes }}</span><span class="seta"> → </span>}<span class="valor">{{ detalhe.depois }}</span>@if (!ultimo) {; } </span> }</td>
           <td>
             @for (c of l.evento.comentarios; track $index) {
               <div>{{ c.texto }} <small>({{ c.criadoEm | date: 'dd/MM/yyyy HH:mm' }})</small></div>

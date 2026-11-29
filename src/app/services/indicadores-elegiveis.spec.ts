@@ -9,7 +9,7 @@ import { Homepage } from '../components/geral/homepage/homepage';
 
 describe('Indicadores de conformidade', () => {
   it('exclui EPIs substituídos, descartados ou com posse somente de inativos, mantendo estoque', () => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), { provide: AuthService, useValue: { podeVerAdministracao: () => true } }] });
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), { provide: AuthService, useValue: { podeVerAdministracao: () => true, usuario: {permissoes: 'ADM'} } }] });
     const service = TestBed.inject(NotificacaoService);
     const http = TestBed.inject(HttpTestingController);
     service.carregarEpis().subscribe();
@@ -21,10 +21,11 @@ describe('Indicadores de conformidade', () => {
     ]);
     expect(service.totalEpis).toBe(3);
     expect(service.episVencidos.map(e => e.id)).toEqual([1, 5, 6]);
+    expect(service.episComNotificacao.map(e => e.id)).toEqual([1, 5, 6]);
     http.verify();
   });
 
-  it('ignora participações e turmas exclusivas de inativos nos cards', () => {
+  it('inclui inativos apenas no total de turmas e exclui nos demais cards', () => {
     const c = new AlteraTreinamento({} as any, {} as any, {} as any, {obterDiasAviso:()=>30} as any);
     c.funcionarios = [{id:1,status:'Ativo'},{id:2,status:'Inativo'},{id:3,status:'Afastado'}] as any;
     c.treinamentos = [
@@ -32,15 +33,21 @@ describe('Indicadores de conformidade', () => {
       {id:2,aplicacao:'2000-01-01',participantes:[{funcionarioId:2,presente:true,validadeMeses:12,data:'2000-01-01',nrId:1}]},
       {id:3,aplicacao:'2000-01-01',participantes:[{funcionarioId:3,presente:true,validadeMeses:12,data:'2000-01-01',nrId:1}]}
     ] as any;
-    expect(c.totalTurmas).toBe(2);
+    expect(c.totalTurmas).toBe(3);
+    expect(c.participacoesVencidas).toBe(2);
+    c.treinamentos.push({id:4,nrId:4,aplicacao:"2000-01-01",participantes:[{funcionarioId:1,presente:true,validadeMeses:null,data:"2000-01-01",nrId:4}]} as any);
+    expect(c.treinamentosFiltrados.find(item => item.id === 4)?.situacao).toBe("Em dia");
     expect(c.participacoesVencidas).toBe(2);
   });
 
   it('considera apenas funcionários elegíveis na visão geral', () => {
-    const c = new Homepage({obterDataAtualFormatada:()=>''} as any,{obterPerfil:()=> 'Administrador'} as any,{} as any,{} as any);
+    const c = new Homepage({obterDataAtualFormatada:()=>''} as any,{usuario:{permissoes:'ADM'}, obterPerfil:()=> 'Administrador'} as any,{} as any,{} as any);
     (c as any).funcionariosElegiveis = new Set([1,3]);
-    (c as any).participacoesTreinamento = [1,2,3].map(funcionarioId => ({funcionarioId,presente:true,validadeMeses:12,data:'2000-01-01'}));
-    expect(c.totalTreinamentos).toBe(2);
+    (c as any).participacoesTreinamento = [1,2,3].map(funcionarioId => ({id:funcionarioId,funcionarioId,presente:true,validadeMeses:12,data:'2000-01-01'}));
+    expect(c.totalTreinamentos).toBe(3);
+    expect(c.treinamentosVencidos).toBe(2);
+    (c as any).participacoesTreinamento.push({id:4,funcionarioId:1,presente:true,validadeMeses:null,data:'2000-01-01'});
+    expect(c.treinamentosEmDia).toBe(1);
     expect(c.treinamentosVencidos).toBe(2);
   });
 });

@@ -1,4 +1,4 @@
-﻿import { Component, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   Router,
@@ -73,11 +73,11 @@ export class App {
   }
 
   get isTst(): boolean {
-    return this.authService.podeVerAdministracao();
+    return ['tst','ADM'].includes(this.authService.usuario?.permissoes ?? '');
   }
 
   get isOperario(): boolean {
-    return this.authService.obterPerfil() === 'Funcionário';
+    return !this.isTst;
   }
 
   get isFuncionarioArea(): boolean {
@@ -123,6 +123,8 @@ export class App {
      QUANTIDADE NO SINO
   ========================================= */
 
+  get carregandoNotificacoes(): boolean { return this.notificacaoService.carregandoEpis(); }
+  get erroNotificacoes(): boolean { return this.notificacaoService.erroEpis(); }
   get totalNotificacoes(): number {
     return this.episComNotificacao.length;
   }

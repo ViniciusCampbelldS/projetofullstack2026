@@ -14,3 +14,8 @@
     padding: 20px 15px 40px;
   }
 }
+.personal-home { max-width: var(--mar-page-max-width); margin: 0 auto; }
+.personal-home > h1 { color: var(--mar-azul-escuro); font-weight: 800; }
+.personal-banner { display:flex; align-items:center; gap:18px; padding:26px; border-radius:18px; background:var(--mar-azul-escuro); color:white; }
+.personal-banner i { font-size:2rem; color:var(--mar-laranja-claro); }
+.personal-banner h2 { margin:0; font-size:1.2rem; }

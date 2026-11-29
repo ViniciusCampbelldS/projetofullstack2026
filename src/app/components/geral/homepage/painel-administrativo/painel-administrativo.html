@@ -1,29 +1,36 @@
 <section class="admin-dashboard">
   <app-hero-administrativo [dataHoje]="dataHoje()" [saudacao]="saudacao()" />
 
-  <app-painel-pendencias
-    [totalPendencias]="totalPendencias()"
-    [mensagemPrioridade]="mensagemPrioridade()"
-    [episComNotificacao]="episComNotificacao()"
-    [estaVencido]="estaVencido()"
-    [textoVencimento]="textoVencimento()"
-  />
-
-  <app-painel-conformidade
-    [percentualEpisValidos]="percentualEpisValidos()"
-    [possuiDadosTreinamento]="possuiDadosTreinamento()"
-    [percentualTreinamentosValidos]="percentualTreinamentosValidos()"
-    [totalTreinamentos]="totalTreinamentos()"
-    [treinamentosEmDia]="treinamentosEmDia()" [treinamentosProximos]="treinamentosProximos()"
-    [treinamentosVencidos]="treinamentosVencidos()" [carregandoTreinamentos]="carregandoTreinamentos()"
-    [erroTreinamentos]="erroTreinamentos()"
-    [totalEpis]="totalEpis()"
-    [episEmDia]="episEmDia()"
-    [episProximos]="episProximos()"
-    [episVencidos]="episVencidos()"
-    [episDentroDaValidade]="episDentroDaValidade()"
-  />
-
+  <section class="metricas">
+    @for (item of [
+      {nome:'EPIs monitorados', valor:totalEpis(), icone:'bi-shield-shaded', carregando:carregandoEpis()},
+      {nome:'EPIs em dia', valor:episEmDia().length, icone:'bi-check-circle', carregando:carregandoEpis()},
+      {nome:'EPIs próximos do vencimento', valor:episProximos().length, icone:'bi-clock-history', carregando:carregandoEpis()},
+      {nome:'EPIs vencidos', valor:episVencidos().length, icone:'bi-exclamation-octagon', carregando:carregandoEpis()},
+      {nome:'Total de treinamentos', valor:totalTreinamentos(), icone:'bi-mortarboard-fill', carregando:carregandoTreinamentos() || !!erroTreinamentos()},
+      {nome:'Treinamentos agendados', valor:treinosAgendados(), icone:'bi-calendar-event', carregando:carregandoTreinamentos() || !!erroTreinamentos()},
+      {nome:'Treinamentos próximos do vencimento', valor:treinamentosProximos(), icone:'bi-clock-history', carregando:carregandoTreinamentos() || !!erroTreinamentos()},
+      {nome:'Treinamentos vencidos', valor:treinamentosVencidos(), icone:'bi-exclamation-octagon', carregando:carregandoTreinamentos() || !!erroTreinamentos()}
+    ]; track item.nome) {
+      <article class="metrica"><i class="bi" [ngClass]="item.icone"></i><div><span>{{item.nome}}</span><strong>{{item.carregando ? '—' : item.valor}}</strong></div></article>
+    }
+  </section>
+  <section class="botoes-pendencias" aria-label="Detalhes de pendências">
+    <button class="btn btn-outline-brand" type="button" (click)="exibirEpis = !exibirEpis" [attr.aria-expanded]="exibirEpis">{{exibirEpis ? 'Ocultar' : 'Exibir'}} pendências de EPIs</button>
+    <button class="btn btn-outline-brand" type="button" (click)="exibirTreinamentos = !exibirTreinamentos" [attr.aria-expanded]="exibirTreinamentos">{{exibirTreinamentos ? 'Ocultar' : 'Exibir'}} pendências de treinamentos</button>
+  </section>
+  @if (exibirEpis) {
+    @if (carregandoEpis()) { <p role="status">Carregando EPIs...</p> }
+    @else { <app-painel-pendencias [totalPendencias]="totalPendencias()" [mensagemPrioridade]="mensagemPrioridade()" [episComNotificacao]="episComNotificacao()" [estaVencido]="estaVencido()" [textoVencimento]="textoVencimento()" /> }
+  }
+  @if (exibirTreinamentos) {
+    <section class="panel pendencias-treinamento"><h2>Pendências de treinamentos</h2>
+      @if (carregandoTreinamentos()) { <p role="status">Carregando treinamentos...</p> }
+      @else if (erroTreinamentos()) { <p role="alert">{{erroTreinamentos()}}</p> }
+      @else { @for (item of pendenciasTreinamentos(); track item.id + ':' + item.funcionarioId) { <p><strong>{{item.nrNome}}</strong> · NR {{item.nrNumero}} · {{item.funcionario}} · {{item.dias < 0 ? 'Vencido há ' + (-item.dias) + ' dia(s)' : 'Vence em ' + item.dias + ' dia(s)'}}</p> } @empty { <p>Nenhum treinamento precisa de atenção.</p> } }
+    </section>
+  }
+  <app-painel-conformidade />
   <section class="safety-banner">
     <div class="banner-decoration banner-decoration-one"></div>
     <div class="banner-decoration banner-decoration-two"></div>

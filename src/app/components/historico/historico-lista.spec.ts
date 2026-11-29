@@ -16,6 +16,8 @@ describe('Tabela de histórico', () => {
     expect(linha.cells[2].textContent.trim()).toBe('35');
     expect(linha.querySelector('.descricao').textContent).toContain('Ana');
     expect(linha.querySelector('.campo').textContent).toContain('Funcionário:');
+    expect(linha.querySelector('.seta').textContent).toContain('→');
+    expect([...linha.querySelectorAll('.valor')].map((v: any) => v.textContent.trim())).toEqual(['Ana', 'Não', 'Sim']);
   });
   it('não agrupa IDs diferentes de eventos de criação', () => {
     const base = {autorId: 2, autorNome: 'Responsável', criadoEm: '2026-11-29T12:00:00Z', areaDoSite: 'EPI', acao: 'CRIACAO', antes: null, depois: {ca: 123}, comentarios: []};

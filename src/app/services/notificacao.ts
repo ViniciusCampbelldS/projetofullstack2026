@@ -1,7 +1,7 @@
 import {AuthService} from './auth/auth';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, tap, map, throwError } from 'rxjs';
+import { Observable, tap, map, throwError, finalize } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 export interface EpiMonitorado {
@@ -39,10 +39,13 @@ export class NotificacaoService {
   ========================================= */
 
   episMonitorados:EpiMonitorado[]=[];
+  readonly carregandoEpis = signal(true);
+  readonly erroEpis = signal(false);
   private avisosProprios=new Map<string,number>();
   private readonly auth=inject(AuthService);
   carregarEpis() {
-    const administrativo = this.auth.podeVerAdministracao();
+    this.carregandoEpis.set(true); this.erroEpis.set(false);
+    const administrativo = ['tst','ADM'].includes(this.auth.usuario?.permissoes ?? '');
     const url = administrativo ? `${environment.apiUrl}/epis` : `${environment.apiUrl}/portal/epis`;
     return this.http.get<any[]>(url).pipe(tap(items => {
       this.avisosProprios = new Map(items.map(e => [String(e.ca), e.diasAviso ?? 30]));
@@ -52,7 +55,7 @@ export class NotificacaoService {
         return { id: e.id, ca: String(e.ca), nome: e.nome, funcionario: elegiveis.map((f: any) => f.nome).join(', '), vencimento: e.vencimento,
           contaIndicador: !e.substituido && !e.dataDescarte && (!administrativo || responsaveis.length === 0 || elegiveis.length > 0) };
       });
-    }));
+    }), tap({error: () => this.erroEpis.set(true)}), finalize(() => this.carregandoEpis.set(false)));
   }
 
 
@@ -63,7 +66,7 @@ export class NotificacaoService {
   obterDiasAviso(caOuNr: string, isNorma: boolean): number {
     if (isNorma) return this.diasPadrao;
     const chave = this.normalizarCaOuNr(caOuNr);
-    if(!this.auth.podeVerAdministracao())return this.avisosProprios.get(chave)??30;
+    if(!['tst','ADM'].includes(this.auth.usuario?.permissoes ?? ''))return this.avisosProprios.get(chave)??30;
     return this.regrasAvisoState().find(
       (regra) => regra.isNorma === isNorma && this.normalizarCaOuNr(regra.caOuNr) === chave,
     )?.diasAviso ?? this.diasPadrao;
@@ -230,7 +233,7 @@ export class NotificacaoService {
 
   obterEpisComNotificacao(): EpiMonitorado[] {
 
-    return this.episMonitorados.filter(
+    return this.episParaIndicadores.filter(
       (epi) => {
 
         return (

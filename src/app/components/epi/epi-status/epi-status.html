@@ -10,7 +10,7 @@
 
     <div class="stat-content">
       <span>EPIs monitorados</span>
-      <strong>{{ totalEpis }}</strong>
+      <strong>{{ indisponivel ? '—' : totalEpis }}</strong>
       <small>Total cadastrado</small>
     </div>
   </article>
@@ -22,7 +22,7 @@
 
     <div class="stat-content">
       <span>Em dia</span>
-      <strong>{{ episEmDia.length }}</strong>
+      <strong>{{ indisponivel ? '—' : episEmDia.length }}</strong>
       <small>Sem alertas</small>
     </div>
   </article>
@@ -34,7 +34,7 @@
 
     <div class="stat-content">
       <span>Próximos</span>
-      <strong>{{ episProximos.length }}</strong>
+      <strong>{{ indisponivel ? '—' : episProximos.length }}</strong>
       <small>Perto do vencimento</small>
     </div>
   </article>
@@ -46,7 +46,7 @@
 
     <div class="stat-content">
       <span>Vencidos</span>
-      <strong>{{ episVencidos.length }}</strong>
+      <strong>{{ indisponivel ? '—' : episVencidos.length }}</strong>
       <small>Requerem atenção</small>
     </div>
   </article>

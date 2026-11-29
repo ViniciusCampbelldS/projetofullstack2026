@@ -12,6 +12,11 @@ import { PainelPendencias } from './painel-pendencias/painel-pendencias';
   styleUrl: './painel-administrativo.scss',
 })
 export class PainelAdministrativo {
+  exibirEpis = false;
+  exibirTreinamentos = false;
+  carregandoEpis = input.required<boolean>();
+  treinosAgendados = input.required<number>();
+  pendenciasTreinamentos = input.required<any[]>();
   dataHoje = input.required<string>();
   saudacao = input.required<string>();
   percentualEpisValidos = input.required<number>();

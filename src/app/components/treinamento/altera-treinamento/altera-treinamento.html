@@ -190,7 +190,7 @@
             <th>Treinamento</th>
             <th>Funcionario</th>
             <th>Presença</th>
-            <th>Situacao</th>
+            <th>Situação</th>
             <th>Documento</th>
             <th>Editar</th>
             <th>Aplicacao</th>
@@ -213,7 +213,7 @@
                   <span class="presence-indicator" [class.present]="participante.presente">{{ participante.presente ? '✓' : '✗' }}</span>
                 }
               </td>
-              <td><span class="status-badge" [class]="'status-badge ' + situacaoClass(treinamento.situacao)">{{ treinamento.situacao }}</span></td>
+              <td><span class="status-badge" [class]="'status-badge ' + situacaoClass(treinamento.situacao)">{{ carregandoFuncionarios || erroFuncionarios ? '—' : treinamento.situacao }}</span></td>
               <td><button class="btn btn-sm btn-soft" type="button"><i class="bi bi-eye"></i> Visualizar</button></td>
               <td>
                 <button class="btn btn-sm btn-outline-brand" type="button" [disabled]="!podeEditarTreinamento" [title]="!podeEditarTreinamento ? 'Perfil sem permissao de edicao' : ''" (click)="abrirEdicaoTreinamento(treinamento)">

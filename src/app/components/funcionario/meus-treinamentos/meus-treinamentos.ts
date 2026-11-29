@@ -28,7 +28,7 @@ export class MeusTreinamentos {
   situacaoTreinamento(treinamento: EmployeeTraining): string {
     if(!treinamento.presente)return 'Não realizado';
     const vencimento = this.dataBrParaDate(treinamento.dueDate);
-    if(Number.isNaN(vencimento.getTime()))return "Sem vencimento informado";
+    if(Number.isNaN(vencimento.getTime()))return 'Em dia';
     const hoje = this.inicioDoDia(new Date());
     const limite = new Date(hoje);
     limite.setDate(limite.getDate() + (treinamento.diasAviso??30));

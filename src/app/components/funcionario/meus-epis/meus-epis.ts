@@ -17,6 +17,7 @@ export class MeusEpis {
   employeeEpis: EmployeeEpi[] = [];
   private readonly ids = new Map<string,number>();
   erro = "";
+  carregandoEpis = true;
   selectedEpi: EmployeeEpi | null = null;
   reportState = 'Distante do vencimento';
   selectedReportImages: string[] = [];
@@ -40,7 +41,7 @@ export class MeusEpis {
         this.carregandoFichas = false;
       },
     });
-    this.epiService.meusEpis().subscribe({next:items=>{this.employeeEpis=items.map(e=>{const key=String(e.id);this.ids.set(key,e.id);return {ca:String(e.ca),name:e.nome,deliveredAt:'',status:e.substituido?'Substituído':'Em uso',objectKey:key};});},error:()=>{this.erro='Não foi possível carregar seus EPIs.';}});
+    this.epiService.meusEpis().subscribe({next:items=>{this.carregandoEpis=false;this.employeeEpis=items.map(e=>{const key=String(e.id);this.ids.set(key,e.id);return {ca:String(e.ca),name:e.nome,deliveredAt:'',status:e.substituido?'Substituído':'Em uso',objectKey:key};});},error:()=>{this.carregandoEpis=false;this.erro='Não foi possível carregar seus EPIs.';}});
   }
 
   abrirModal(epi: EmployeeEpi): void {

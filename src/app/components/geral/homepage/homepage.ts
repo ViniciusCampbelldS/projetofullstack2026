@@ -4,7 +4,8 @@ import { CommonModule } from '@angular/common';
 import { forkJoin } from 'rxjs';
 import { FuncionarioService } from '../../../services/funcionario.service';
 import { PainelAdministrativo } from './painel-administrativo/painel-administrativo';
-import { PainelOperario } from './painel-operario/painel-operario';
+import { PainelConformidade } from './painel-administrativo/painel-conformidade/painel-conformidade';
+import { FuncionarioHome } from '../../funcionario/funcionario-home';
 
 import { NotificacaoService } from '../../../services/notificacao';
 import { AuthService } from '../../../services/auth/auth';
@@ -14,8 +15,9 @@ import { AuthService } from '../../../services/auth/auth';
 	standalone: true,
 	imports: [
 		CommonModule,
-		PainelOperario,
 		PainelAdministrativo,
+		PainelConformidade,
+		FuncionarioHome,
 	],
 	templateUrl: './homepage.html',
 	styleUrl: './homepage.scss',
@@ -64,14 +66,15 @@ export class Homepage implements OnInit {
 	}
 
 	private get treinamentosMonitorados(): ParticipacaoTreinamento[] {
-		return this.participacoesTreinamento.filter(p => this.funcionariosElegiveis.has(p.funcionarioId) && p.presente && p.validadeMeses > 0);
+		return this.participacoesTreinamento.filter(p => this.funcionariosElegiveis.has(p.funcionarioId) && p.presente);
 	}
 
 	private vencimentoTreinamento(p: ParticipacaoTreinamento): Date | null {
 		if (!p.presente || !p.validadeMeses) return null;
-		const data = new Date(`${p.data}T12:00:00`);
+		if (p.vencimento) { const data = new Date(`${p.vencimento}T12:00:00`); return Number.isNaN(data.getTime()) ? null : data; }
+		const data = new Date(p.data + 'T12:00:00');
 		if (Number.isNaN(data.getTime())) return null;
-		data.setMonth(data.getMonth() + p.validadeMeses);
+		data.setDate(data.getDate() + Math.round(p.validadeMeses * 30.436875));
 		return data;
 	}
 
@@ -81,7 +84,10 @@ export class Homepage implements OnInit {
 		return Math.floor((vencimento.getTime() - hoje.getTime()) / 86400000);
 	}
 
-	get totalTreinamentos(): number { return this.isOperario ? this.treinamentosPortal.filter(t=>t.presente!==false).length : this.treinamentosMonitorados.length; }
+	get totalTreinamentos(): number { return this.isOperario ? this.treinamentosPortal.filter(t=>t.presente!==false).length : new Set(this.participacoesTreinamento.map(t => t.id)).size; }
+  get treinosAgendados(): number { const hoje=new Date(); const dataLocal=[hoje.getFullYear(),String(hoje.getMonth()+1).padStart(2,'0'),String(hoje.getDate()).padStart(2,'0')].join('-'); return new Set(this.participacoesTreinamento.filter(p=>this.funcionariosElegiveis.has(p.funcionarioId) && p.data > dataLocal).map(p=>p.id)).size; }
+  get pendenciasTreinamentos() { return this.treinamentosMonitorados.flatMap(p => { const data=this.vencimentoTreinamento(p); if(!data)return []; const dias=this.diasAte(data); return dias<=30 ? [{...p,dias}] : []; }); }
+  get carregandoEpis(): boolean { return this.notificacaoService.carregandoEpis() || this.notificacaoService.erroEpis(); }
 
 	private vencimentoPortal(t: TreinamentoPortal): Date | null { const d=new Date(`${t.vencimento}T12:00:00`);return t.vencimento&&!Number.isNaN(d.getTime())?d:null; }
 	private diasAvisoPortal(t: TreinamentoPortal): number { return Math.max(0,t.diasAviso??30); }
@@ -96,8 +102,8 @@ export class Homepage implements OnInit {
 	get totalPendenciasFuncionario(): number { return this.carregandoTreinamentos||!!this.erroTreinamentos ? 0 : this.pendenciasFuncionario.length; }
 	get treinamentosVencidos(): number { return this.treinamentosMonitorados.filter(p => { const v=this.vencimentoTreinamento(p); return v && this.diasAte(v)<0; }).length; }
 	get treinamentosProximos(): number { return this.treinamentosMonitorados.filter(p => { const v=this.vencimentoTreinamento(p); const d=v?this.diasAte(v):null; return d!==null && d>=0 && d<=this.notificacaoService.obterDiasAviso(String(p.nrId),true); }).length; }
-	get treinamentosEmDia(): number { return this.totalTreinamentos-this.treinamentosVencidos-this.treinamentosProximos; }
-	get percentualTreinamentosValidos(): number { return this.totalTreinamentos ? Math.round((this.totalTreinamentos-this.treinamentosVencidos)/this.totalTreinamentos*100) : 0; }
+	get treinamentosEmDia(): number { return this.treinamentosMonitorados.length-this.treinamentosVencidos-this.treinamentosProximos; }
+	get percentualTreinamentosValidos(): number { const total=this.treinamentosMonitorados.length; return total ? Math.round((total-this.treinamentosVencidos)/total*100) : 0; }
 
 
 	// =====================================================
@@ -106,10 +112,7 @@ export class Homepage implements OnInit {
 
 	get isOperario(): boolean {
 
-		return (
-			this.authService.obterPerfil() ===
-			'Funcionário'
-		);
+		return !['tst','ADM'].includes(this.authService.usuario?.permissoes ?? '');
 	}
 
 

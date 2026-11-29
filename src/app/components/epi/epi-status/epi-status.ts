@@ -8,6 +8,7 @@ import { NotificacaoService } from '../../../services/notificacao';
 	styleUrls: ['./epi-status.scss'],
 })
 export class EpiStatus {
+  get indisponivel(): boolean { return this.notificacaoService.carregandoEpis() || this.notificacaoService.erroEpis(); }
 	get totalEpis(): number {
 		return this.notificacaoService.totalEpis;
 	}

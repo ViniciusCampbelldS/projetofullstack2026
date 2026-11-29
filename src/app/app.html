@@ -8,7 +8,7 @@
 
     <div id="metalDiv" class="col-lg-4 col-md-5 col-sm-12 d-flex align-items-center justify-content-center">
       <div>
-        <h1>A Metalurgica</h1>
+        <h1>A Metalúrgica</h1>
         <h2>Especialista na sua praia</h2>
       </div>
     </div>
@@ -59,22 +59,8 @@
           </a>
         </li>
 
-        <li routerLinkActive="is-active">
-          <a class="btn d-flex align-items-center justify-content-center" routerLink="/funcionario" routerLinkActive="nav-active">
-            <i class="bi bi-person-badge"></i>
-            Minha area
-          </a>
-
-          <ul class="dropdown-menu">
-            <li>
-              <a class="dropdown-item" [routerLink]="rotaMeusEpis">Meus EPIs</a>
-            </li>
-            <li>
-              <a class="dropdown-item" [routerLink]="rotaMeusTreinamentos">Meus Treinamentos</a>
-            </li>
-          </ul>
-        </li>
-
+        <li><a class="btn d-flex align-items-center justify-content-center" [routerLink]="rotaMeusEpis" routerLinkActive="nav-active"><i class="bi bi-shield-check"></i> Meus EPIs</a></li>
+        <li><a class="btn d-flex align-items-center justify-content-center" [routerLink]="rotaMeusTreinamentos" routerLinkActive="nav-active"><i class="bi bi-journal-check"></i> Meus Treinamentos</a></li>
         <li routerLinkActive="is-active">
           <a class="btn d-flex align-items-center justify-content-center" [routerLink]="rotaEpiBusca">
             <i class="bi bi-shield-shaded"></i>
@@ -152,7 +138,7 @@
             <span>Avisos de vencimento</span>
           </div>
         </div>
-        @if (totalNotificacoes === 0) {
+        @if (carregandoNotificacoes) { <div class="notification-empty" role="status">Carregando notificações...</div> } @else if (erroNotificacoes) { <div class="notification-empty" role="alert">Não foi possível carregar as notificações.</div> } @else if (totalNotificacoes === 0) {
             <div class="notification-empty">
               <i class="bi bi-check-circle-fill"></i>
               <strong>Nenhum vencimento proximo</strong>

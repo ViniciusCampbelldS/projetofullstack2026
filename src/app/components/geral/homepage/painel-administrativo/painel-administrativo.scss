@@ -85,3 +85,11 @@
     padding: 23px;
   }
 }
+.metricas { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:20px; }
+.metrica { display:flex; gap:12px; align-items:center; padding:18px; border:1px solid var(--mar-line-soft); border-radius:14px; background:var(--mar-surface); box-shadow:var(--mar-shadow-soft); }
+.metrica i { display:grid; place-items:center; width:44px; height:44px; flex:none; color:var(--mar-azul-medio); background:rgba(4,103,158,.1); border-radius:12px; font-size:1.25rem; }
+.metrica span,.metrica strong { display:block; } .metrica span { font-size:.8rem; color:var(--mar-text-secondary); } .metrica strong { color:var(--mar-azul-escuro); font-size:1.55rem; }
+.botoes-pendencias { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 18px; }
+.pendencias-treinamento { margin-bottom:18px; } .pendencias-treinamento h2 { color:var(--mar-azul-escuro); font-size:1.2rem; }
+@media(max-width:900px){.metricas{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:400px){.metricas{grid-template-columns:1fr;}}

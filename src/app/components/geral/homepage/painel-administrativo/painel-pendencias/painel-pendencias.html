@@ -2,12 +2,7 @@
   <div class="section-heading attention-heading-main">
     <div>
       <h2>Pendências</h2>
-      <p>{{ mensagemPrioridade() }}</p>
     </div>
-
-    @if (totalPendencias() > 0) {
-      <span class="attention-counter">{{ totalPendencias() }}</span>
-    }
   </div>
 
   @if (totalPendencias() === 0) {

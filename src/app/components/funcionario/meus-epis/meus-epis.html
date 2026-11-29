@@ -23,7 +23,7 @@
         <div>
           <h3>Meus EPIs</h3>
         </div>
-        <span class="item-count">{{ employeeEpis.length }} equipamentos</span>
+        <span class="item-count">{{ carregandoEpis || erro ? '—' : employeeEpis.length }} equipamentos</span>
       </div>
 
       <div class="epi-list">
@@ -60,7 +60,7 @@
     <aside class="panel summary-card">
       <h3>Situação dos EPIs</h3>
 
-      <div class="summary-number">{{ employeeEpis.length }}</div>
+      <div class="summary-number">{{ carregandoEpis || erro ? '—' : employeeEpis.length }}</div>
       <p class="summary-description">Equipamentos vinculados a você</p>
 
       <div class="summary-list">

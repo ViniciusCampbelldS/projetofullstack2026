@@ -1,16 +1,21 @@
 <section class="homepage">
-	@if (isOperario) {
-	<app-painel-operario [saudacao]="saudacao" [funcionario]="funcionario" [resumoFuncionario]="resumoFuncionario"
-		[pendenciasFuncionario]="pendenciasFuncionario" [totalEpis]="totalEpis" [totalTreinamentos]="totalTreinamentos" [totalPendencias]="totalPendenciasFuncionario" [carregandoTreinamentos]="carregandoTreinamentos" [erroTreinamentos]="erroTreinamentos" />
-	} @else {
-	<app-painel-administrativo [dataHoje]="dataHoje" [saudacao]="saudacao"
-		[percentualEpisValidos]="percentualEpisValidos" [possuiDadosTreinamento]="possuiDadosTreinamento"
-		[percentualTreinamentosValidos]="percentualTreinamentosValidos" [totalTreinamentos]="totalTreinamentos" [treinamentosEmDia]="treinamentosEmDia"
-		[treinamentosProximos]="treinamentosProximos" [treinamentosVencidos]="treinamentosVencidos"
-		[carregandoTreinamentos]="carregandoTreinamentos" [erroTreinamentos]="erroTreinamentos"
-		[totalEpis]="totalEpis" [episEmDia]="episEmDia" [episProximos]="episProximos" [episVencidos]="episVencidos"
-		[episDentroDaValidade]="episDentroDaValidade" [totalPendencias]="totalPendencias"
-		[mensagemPrioridade]="mensagemPrioridade" [episComNotificacao]="episComNotificacao"
-		[estaVencido]="estaVencido.bind(this)" [textoVencimento]="textoVencimento.bind(this)" />
-	}
+  @if (isOperario) {
+    <div class="personal-home">
+      <h1>{{ saudacao }}, {{ funcionario.nome }}!</h1>
+      <app-painel-conformidade />
+      <app-funcionario-home />
+      <section class="personal-banner"><i class="bi bi-shield-check"></i><h2>Prevenção hoje e segurança para o amanhã.</h2></section>
+    </div>
+  } @else {
+    <app-painel-administrativo [dataHoje]="dataHoje" [saudacao]="saudacao"
+      [percentualEpisValidos]="percentualEpisValidos" [possuiDadosTreinamento]="possuiDadosTreinamento"
+      [percentualTreinamentosValidos]="percentualTreinamentosValidos" [totalTreinamentos]="totalTreinamentos" [treinamentosEmDia]="treinamentosEmDia"
+      [treinamentosProximos]="treinamentosProximos" [treinamentosVencidos]="treinamentosVencidos"
+      [carregandoTreinamentos]="carregandoTreinamentos" [erroTreinamentos]="erroTreinamentos" [carregandoEpis]="carregandoEpis"
+      [treinosAgendados]="treinosAgendados" [pendenciasTreinamentos]="pendenciasTreinamentos"
+      [totalEpis]="totalEpis" [episEmDia]="episEmDia" [episProximos]="episProximos" [episVencidos]="episVencidos"
+      [episDentroDaValidade]="episDentroDaValidade" [totalPendencias]="totalPendencias"
+      [mensagemPrioridade]="mensagemPrioridade" [episComNotificacao]="episComNotificacao"
+      [estaVencido]="estaVencido.bind(this)" [textoVencimento]="textoVencimento.bind(this)" />
+  }
 </section>
