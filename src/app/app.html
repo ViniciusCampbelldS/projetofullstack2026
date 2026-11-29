@@ -172,6 +172,16 @@
                   </div>
                 </div>
               }
+              @for (treino of avisosTreinamento; track treino.id) {
+                <div class="notification-item" [class.notification-item-expired]="treino.dias < 0">
+                  <div class="notification-item-icon"><i class="bi bi-mortarboard-fill"></i></div>
+                  <div class="notification-item-content">
+                    <strong class="notification-status" [class.expired]="treino.dias < 0" [class.warning]="treino.dias >= 0">{{treino.dias < 0 ? 'Treinamento vencido' : 'Treinamento próximo do vencimento'}}</strong>
+                    <span class="notification-epi-name">{{treino.nome}}</span><small>NR: {{treino.nr}}</small><small>Funcionário: {{treino.funcionario}}</small>
+                    <small class="notification-date" [class.expired]="treino.dias < 0">{{treino.dias < 0 ? 'Vencido há ' + (-treino.dias) + ' dia(s)' : 'Vence em ' + treino.dias + ' dia(s)'}}</small>
+                  </div>
+                </div>
+              }
             </div>
           }
         </div>

@@ -8,3 +8,6 @@ h1,h2 { color:var(--mar-azul-escuro); font-weight:800; } h2 { font-size:1.2rem; 
 .nr-row { display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:1px solid var(--mar-line); padding:12px 0; }
 .nr-row small { display:block; color:var(--mar-text-secondary); }
 @media(max-width:650px){ .nr-form{grid-template-columns:1fr;} .nr-row{align-items:flex-start;flex-direction:column;} }
+
+.nr-edit { width: 100%; min-width: 0; }
+.nr-edit .actions { margin-top: 12px; }
