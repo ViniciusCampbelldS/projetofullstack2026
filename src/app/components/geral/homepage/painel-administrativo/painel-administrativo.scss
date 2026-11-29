@@ -93,3 +93,11 @@
 .pendencias-treinamento { margin-bottom:18px; } .pendencias-treinamento h2 { color:var(--mar-azul-escuro); font-size:1.2rem; }
 @media(max-width:900px){.metricas{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:400px){.metricas{grid-template-columns:1fr;}}
+
+.metrica-total { background: #f1f7fb; border-color: #c9e0ee; }
+.metrica-ok { background: #eff9f3; border-color: #bee3cd; }
+.metrica-warning { background: #fff7ec; border-color: #f5d4a8; }
+.metrica-danger { background: #fff2f3; border-color: #f1c2c8; }
+.metrica-ok i { color: #167347; background: #d9f0e2; }
+.metrica-warning i { color: #a64e00; background: #ffead0; }
+.metrica-danger i { color: #b42335; background: #f9dfe2; }

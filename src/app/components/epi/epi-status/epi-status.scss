@@ -196,3 +196,8 @@
   color:
     var(--danger);
 }
+
+.stat-total { background: #f1f7fb; border-color: #c9e0ee; }
+.stat-ok { background: #eff9f3; border-color: #bee3cd; }
+.stat-warning { background: #fff7ec; border-color: #f5d4a8; }
+.stat-danger { background: #fff2f3; border-color: #f1c2c8; }

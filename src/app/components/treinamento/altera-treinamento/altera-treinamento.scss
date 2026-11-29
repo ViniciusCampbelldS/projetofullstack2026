@@ -355,3 +355,11 @@ tbody tr:nth-child(even) {
 .nr-options { position: absolute; z-index: 10; top: 100%; left: 0; width: max(100%, 260px); max-width: min(400px, 85vw); max-height: 280px; overflow: auto; padding: 12px; display: grid; gap: 8px; border: 1px solid var(--mar-line); border-radius: 8px; background: white; box-shadow: var(--mar-shadow-soft); }
 .nr-options .nr-option { display: flex; align-items: start; gap: 8px; font-weight: 400; }
 .nr-option input { margin-top: 4px; }
+
+.stat-total { background: #f1f7fb; border-color: #c9e0ee; }
+.stat-ok { background: #eff9f3; border-color: #bee3cd; }
+.stat-warning { background: #fff7ec; border-color: #f5d4a8; }
+.stat-danger { background: #fff2f3; border-color: #f1c2c8; }
+.stat-total .stat-icon { color: #26659b; background: #deedf6; }
+.stat-warning .stat-icon { color: #a64e00; background: #ffead0; }
+.stat-danger .stat-icon { color: #b42335; background: #f9dfe2; }
