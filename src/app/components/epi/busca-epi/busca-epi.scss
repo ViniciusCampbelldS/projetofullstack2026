@@ -616,3 +616,9 @@
 }
 
 @include shared.tabela-lateral(".epi-table", 7);
+
+@media (max-width: 620px) {
+  .epi-table { grid-template-columns: 120px; grid-auto-columns: minmax(180px, 220px); }
+  .epi-table th:nth-child(n), .epi-table td:nth-child(n) { width: auto; text-align: left; }
+  .epi-table thead th { overflow-wrap: normal; }
+}

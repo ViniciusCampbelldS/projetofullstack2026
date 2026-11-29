@@ -164,8 +164,21 @@ export class GerenciarFuncionarios implements OnInit {
    * Filtros da tabela.
    */
   filtroBusca = '';
-  filtroSetor = '';
-  filtroCargo = '';
+  setoresSelecionados = new Set<string>();
+  cargosSelecionados = new Set<string>();
+  buscaSetor = '';
+  buscaCargo = '';
+  opcoesSetorVisiveis = false;
+  opcoesCargoVisiveis = false;
+
+  private normalizarFiltro(valor: string): string { return valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  get setoresFiltrados(): string[] { return this.setores.filter(v => this.normalizarFiltro(v).includes(this.normalizarFiltro(this.buscaSetor.trim()))); }
+  get cargosFiltrados(): string[] { return this.cargos.filter(v => this.normalizarFiltro(v).includes(this.normalizarFiltro(this.buscaCargo.trim()))); }
+  alterarSelecao(selecao: Set<string>, valor: string, marcado: boolean): void { marcado ? selecao.add(valor) : selecao.delete(valor); }
+  fecharOpcoes(evento: FocusEvent, campo: 'setor' | 'cargo'): void {
+    if ((evento.currentTarget as HTMLElement).contains(evento.relatedTarget as Node | null)) return;
+    if (campo === 'setor') this.opcoesSetorVisiveis = false; else this.opcoesCargoVisiveis = false;
+  }
   // Começa ocultando os funcionários inativos.
   filtroStatus: FuncionarioStatusFiltro = 'Ativos e Afastados';
 
@@ -271,12 +284,11 @@ export class GerenciarFuncionarios implements OnInit {
       const correspondeBusca =
         !busca ||
         funcionario.nome.toLowerCase().includes(busca) ||
-        funcionario.cpf.toLowerCase().includes(busca) ||
-        funcionario.cargo.toLowerCase().includes(busca);
+        funcionario.cpf.toLowerCase().includes(busca);
 
-      const correspondeSetor = !this.filtroSetor || funcionario.setor === this.filtroSetor;
+      const correspondeSetor = !this.setoresSelecionados.size || this.setoresSelecionados.has(funcionario.setor?.trim());
 
-      const correspondeCargo = !this.filtroCargo || funcionario.cargo === this.filtroCargo;
+      const correspondeCargo = !this.cargosSelecionados.size || this.cargosSelecionados.has(funcionario.cargo?.trim());
 
       const statusFuncionario = this.statusParaTela(funcionario.status);
 
@@ -621,8 +633,10 @@ export class GerenciarFuncionarios implements OnInit {
    */
   limparFiltros(): void {
     this.filtroBusca = '';
-    this.filtroSetor = '';
-    this.filtroCargo = '';
+    this.setoresSelecionados.clear();
+    this.cargosSelecionados.clear();
+    this.buscaSetor = '';
+    this.buscaCargo = '';
     // Restaura o filtro de status para ocultar os funcionários inativos.
     this.filtroStatus = 'Ativos e Afastados';
   }

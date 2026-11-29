@@ -78,7 +78,7 @@
 				<div class="col-lg-4">
 					<label class="form-label" for="busca-funcionario">Busca</label>
 					<div class="input-group">
-						<input id="busca-funcionario" class="form-control" type="text" placeholder="Nome, CPF ou cargo"
+						<input id="busca-funcionario" class="form-control" type="text" placeholder="Nome ou CPF"
 							[(ngModel)]="filtroBusca" />
 						<span class="input-group-text"><i class="bi bi-search"></i></span>
 					</div>
@@ -86,22 +86,25 @@
 
 				<div class="col-lg-3 col-md-6">
 					<label class="form-label" for="setor-funcionario">Setor</label>
-					<select id="setor-funcionario" class="form-select" [(ngModel)]="filtroSetor">
-						<option value="">Todos os setores</option>
-						@for (setor of setores; track setor) {
-						<option [value]="setor">{{ setor }}</option>
-						}
-					</select>
+					<div class="filtro-seletor" (focusout)="fecharOpcoes($event, 'setor')">
+						<input id="setor-funcionario" class="form-control" type="search" placeholder="Buscar setores" [(ngModel)]="buscaSetor" (focus)="opcoesSetorVisiveis = true" [attr.aria-expanded]="opcoesSetorVisiveis" />
+						@if (opcoesSetorVisiveis) { <div class="filtro-opcoes">
+							@for (setor of setoresFiltrados; track setor) { <label><input type="checkbox" [checked]="setoresSelecionados.has(setor)" (change)="alterarSelecao(setoresSelecionados, setor, $any($event.target).checked)" /> {{ setor }}</label> }
+							@empty { <span>Nenhum setor encontrado.</span> }
+						</div> }
+					</div>
+					@if (setoresSelecionados.size) { <small>{{ setoresSelecionados.size }} setor(es) selecionado(s)</small> }
 				</div>
-
 				<div class="col-lg-3 col-md-6">
 					<label class="form-label" for="cargo-funcionario">Cargo</label>
-					<select id="cargo-funcionario" class="form-select" [(ngModel)]="filtroCargo">
-						<option value="">Todos os cargos</option>
-						@for (cargo of cargos; track cargo) {
-						<option [value]="cargo">{{ cargo }}</option>
-						}
-					</select>
+					<div class="filtro-seletor" (focusout)="fecharOpcoes($event, 'cargo')">
+						<input id="cargo-funcionario" class="form-control" type="search" placeholder="Buscar cargos" [(ngModel)]="buscaCargo" (focus)="opcoesCargoVisiveis = true" [attr.aria-expanded]="opcoesCargoVisiveis" />
+						@if (opcoesCargoVisiveis) { <div class="filtro-opcoes">
+							@for (cargo of cargosFiltrados; track cargo) { <label><input type="checkbox" [checked]="cargosSelecionados.has(cargo)" (change)="alterarSelecao(cargosSelecionados, cargo, $any($event.target).checked)" /> {{ cargo }}</label> }
+							@empty { <span>Nenhum cargo encontrado.</span> }
+						</div> }
+					</div>
+					@if (cargosSelecionados.size) { <small>{{ cargosSelecionados.size }} cargo(s) selecionado(s)</small> }
 				</div>
 
 				<!-- Filtro de situação do funcionário. -->

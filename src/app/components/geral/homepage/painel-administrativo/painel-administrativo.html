@@ -8,7 +8,7 @@
       {tipo:'warning', nome:'EPIs próximos do vencimento', valor:episProximos().length, icone:'bi-clock-history', carregando:carregandoEpis()},
       {tipo:'danger', nome:'EPIs vencidos', valor:episVencidos().length, icone:'bi-exclamation-octagon', carregando:carregandoEpis()},
       {tipo:'total', nome:'Total de treinamentos', valor:totalTreinamentos(), icone:'bi-mortarboard-fill', carregando:carregandoTreinamentos() || !!erroTreinamentos()},
-      {tipo:'total', nome:'Treinamentos agendados', valor:treinosAgendados(), icone:'bi-calendar-event', carregando:carregandoTreinamentos() || !!erroTreinamentos()},
+      {tipo:'ok', nome:'Treinamentos agendados', valor:treinosAgendados(), icone:'bi-calendar-event', carregando:carregandoTreinamentos() || !!erroTreinamentos()},
       {tipo:'warning', nome:'Treinamentos próximos do vencimento', valor:treinamentosProximos(), icone:'bi-clock-history', carregando:carregandoTreinamentos() || !!erroTreinamentos()},
       {tipo:'danger', nome:'Treinamentos vencidos', valor:treinamentosVencidos(), icone:'bi-exclamation-octagon', carregando:carregandoTreinamentos() || !!erroTreinamentos()}
     ]; track item.nome) {

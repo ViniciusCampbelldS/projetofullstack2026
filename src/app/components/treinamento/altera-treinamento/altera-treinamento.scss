@@ -363,3 +363,7 @@ tbody tr:nth-child(even) {
 .stat-total .stat-icon { color: #26659b; background: #deedf6; }
 .stat-warning .stat-icon { color: #a64e00; background: #ffead0; }
 .stat-danger .stat-icon { color: #b42335; background: #f9dfe2; }
+
+.stat-ok .stat-icon { color: #167347; background: #d9f0e2; }
+.nr-options { width: max(100%, 320px); max-width: min(460px, 90vw); max-height: 340px; }
+.nr-options input[type="checkbox"] { width: 19px; height: 19px; flex: 0 0 19px; accent-color: #26659b; }
