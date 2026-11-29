@@ -3,7 +3,8 @@ import { Component, Input, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HistoricoEvento, HistoricoService } from '../../services/historico.service';
 
-interface Linha { eventos: HistoricoEvento[]; evento: HistoricoEvento; detalhe: string; }
+interface Detalhe { campo: string; antes?: string; depois: string; }
+interface Linha { evento: HistoricoEvento; detalhes: Detalhe[]; }
 
 @Component({
   selector: 'app-historico-lista',
@@ -14,6 +15,7 @@ interface Linha { eventos: HistoricoEvento[]; evento: HistoricoEvento; detalhe: 
 })
 export class HistoricoLista implements OnInit {
   @Input() areas: string[] = [];
+  @Input() treinamentos = false;
   linhas: Linha[] = [];
   area = '';
   pagina = 0;
@@ -74,39 +76,36 @@ export class HistoricoLista implements OnInit {
     });
   }
 
-  // Criações do mesmo CA, pela mesma pessoa e no mesmo minuto aparecem em uma só linha.
   private agrupar(eventos: HistoricoEvento[]): Linha[] {
-    const linhas: Linha[] = [];
-    const grupos = new Map<string, Linha>();
-    for (const e of eventos) {
-      const chave = e.acao === 'CRIACAO' && e.areaDoSite === 'EPI'
-        ? `${e.autorId}|${e.depois?.['ca']}|${e.criadoEm.substring(0, 16)}` : null;
-      const existente = chave ? grupos.get(chave) : undefined;
-      if (existente) { existente.eventos.push(e); continue; }
-      const linha: Linha = { eventos: [e], evento: e, detalhe: '' };
-      if (chave) grupos.set(chave, linha);
-      linhas.push(linha);
-    }
-    linhas.forEach((l) => l.detalhe = this.descrever(l));
-    return linhas;
+    return eventos.map(evento => ({ evento, detalhes: this.descrever(evento) }));
   }
 
-  private descrever(l: Linha): string {
-    const e = l.evento;
-    if (l.eventos.length > 1) {
-      return `${l.eventos.length} EPIs criados (IDs ${l.eventos.map((x) => x.registroId).reverse().join(', ')}), CA ${e.depois?.['ca']}.`;
-    }
-    const antes = e.antes ?? {};
-    const depois = e.depois ?? {};
+  private descrever(evento: HistoricoEvento): Detalhe[] {
+    const antes = evento.antes ?? {};
+    const depois = evento.depois ?? {};
     const campos = Object.keys({ ...antes, ...depois });
-    const partes = campos
-      .filter((c) => JSON.stringify(antes[c]) !== JSON.stringify(depois[c]))
-      .map((c) => e.antes ? `${c}: ${this.texto(antes[c])} → ${this.texto(depois[c])}` : `${c}: ${this.texto(depois[c])}`);
-    return partes.join('; ');
+    const detalhes: Detalhe[] = [];
+    if (evento.acao === 'PRESENCA') {
+      detalhes.push({ campo: 'Funcionário', depois: evento.funcionarioNome || '_' });
+    }
+    for (const campo of campos) {
+      if (campo === 'funcionarioNome' || (campo === 'funcionarioId' && evento.funcionarioNome)) continue;
+      if (JSON.stringify(antes[campo]) === JSON.stringify(depois[campo])) continue;
+      detalhes.push({
+        campo: this.nomeCampo(campo),
+        ...(evento.antes ? { antes: this.texto(antes[campo]) } : {}),
+        depois: this.texto(depois[campo]),
+      });
+    }
+    return detalhes;
   }
 
+  private nomeCampo(campo: string): string {
+    const nomes: Record<string, string> = { ca: 'CA', nrId: 'ID da NR', funcionarioId: 'ID do funcionário', funcionarioIds: 'IDs dos funcionários', validadeMeses: 'Validade em meses', concluidoEm: 'Concluído em' };
+    return nomes[campo] ?? campo.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, letra => letra.toLocaleUpperCase('pt-BR'));
+  }
   private texto(valor: unknown): string {
-    return valor === null || valor === undefined ? '—' : typeof valor === 'object' ? JSON.stringify(valor) : String(valor);
+    return valor === null || valor === undefined ? '_' : typeof valor === 'boolean' ? (valor ? 'Sim' : 'Não') : typeof valor === 'object' ? JSON.stringify(valor) : String(valor);
   }
 
   classe(acao: string): string {

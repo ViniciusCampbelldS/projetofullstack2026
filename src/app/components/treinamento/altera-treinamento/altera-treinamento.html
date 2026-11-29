@@ -190,11 +190,11 @@
             <th>Treinamento</th>
             <th>Funcionario</th>
             <th>Presença</th>
-            <th>Aplicacao</th>
-            <th>Vencimento</th>
             <th>Situacao</th>
             <th>Documento</th>
             <th>Editar</th>
+            <th>Aplicacao</th>
+            <th>Vencimento</th>
           </tr>
         </thead>
         <tbody>
@@ -213,8 +213,6 @@
                   <span class="presence-indicator" [class.present]="participante.presente">{{ participante.presente ? '✓' : '✗' }}</span>
                 }
               </td>
-              <td>{{ treinamento.aplicacao | date: 'dd/MM/yyyy' }}</td>
-              <td>{{ treinamento.vencimento | date: 'dd/MM/yyyy' }}</td>
               <td><span class="status-badge" [class]="'status-badge ' + situacaoClass(treinamento.situacao)">{{ treinamento.situacao }}</span></td>
               <td><button class="btn btn-sm btn-soft" type="button"><i class="bi bi-eye"></i> Visualizar</button></td>
               <td>
@@ -222,6 +220,8 @@
                   <i class="bi bi-pencil-fill"></i> Editar
                 </button>
               </td>
+              <td>{{ treinamento.aplicacao | date: 'dd/MM/yyyy' }}</td>
+              <td>{{ treinamento.vencimento | date: 'dd/MM/yyyy' }}</td>
             </tr>
           }
         </tbody>

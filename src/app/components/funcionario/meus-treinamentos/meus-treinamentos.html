@@ -24,9 +24,9 @@
         <thead>
           <tr>
             <th>Código da NR</th>
+            <th>Situação</th>
             <th>Data do treinamento</th>
             <th>Data do vencimento</th>
-            <th>Situação</th>
           </tr>
         </thead>
         <tbody>
@@ -34,14 +34,14 @@
           @for (treinamento of employeeTrainings; track treinamento.id) {
             <tr>
               <td><span class="nr-badge">{{ treinamento.nr }}</span></td>
-              <td>{{ treinamento.trainingDate }}</td>
-              <td>{{ treinamento.dueDate }}</td>
               <td>
                 <span class="status-badge" [class]="'status-badge ' + classeTreinamento(treinamento)">
                   <span class="status-dot"></span>
                   {{ situacaoTreinamento(treinamento) }}
                 </span>
               </td>
+              <td>{{ treinamento.trainingDate }}</td>
+              <td>{{ treinamento.dueDate }}</td>
             </tr>
           }
         </tbody>
