@@ -22,5 +22,8 @@ describe('Tabela de histórico', () => {
     TestBed.configureTestingModule({imports: [HistoricoLista], providers: [{provide: HistoricoService, useValue: {listar: () => of({itens: [{...base,id:1,registroId:10},{...base,id:2,registroId:11}], total:2})}}]});
     const fixture = TestBed.createComponent(HistoricoLista); fixture.componentInstance.areas = ['EPI']; fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(2);
+    const cabecalhos = [...fixture.nativeElement.querySelectorAll('thead th')].map((e: any) => e.textContent.trim());
+    expect(cabecalhos).toEqual(['ID', 'Usuário', 'Registro', 'Alteração', 'Descrição', 'Notas', 'Data']);
+    expect(fixture.componentInstance.nomeArea('NOTIFICACAO_EPI')).toBe('Dias de aviso prévio do vencimento');
   });
 });
