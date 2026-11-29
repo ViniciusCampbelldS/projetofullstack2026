@@ -2,6 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
+import { EmployeeSelectorModal, FuncionarioTreinamento } from '../employee-selector-modal/employee-selector-modal';
+import { FuncionarioService } from '../../../services/funcionario.service';
 import { AuthService } from '../../../services/auth/auth';
 import { ParticipacaoTreinamento, TreinamentoService } from '../../../services/treinamento.service';
 
@@ -17,12 +19,19 @@ interface Turma {
 @Component({
   selector: 'app-abre-treinamento',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, EmployeeSelectorModal],
   templateUrl: './presenca-treinamento.html',
   styleUrl: './presenca-treinamento.scss'
 })
 export class PresencaTreinamento implements OnInit {
   turmas: Turma[] = [];
+  busca = ''; funcionarios: FuncionarioTreinamento[] = []; seletorAberto = false;
+  rascunho: {funcionarioId:number;funcionario:string;presente:boolean}[] = [];
+  original: {funcionarioId:number;presente:boolean}[] = [];
+  selecionados = new Set<number>();
+  get turmasFiltradas(): Turma[] { const q=this.busca.trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,''); return this.turmas.filter(t=>`${t.id} ${t.nrNome} ${t.data}`.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q)); }
+  irParaEdicao(): void { document.getElementById('editar-turma')?.scrollIntoView({behavior:'smooth',block:'start'}); }
+  voltarAoInicio(): void { document.getElementById('inicio-presenca')?.scrollIntoView({behavior:'smooth',block:'start'}); }
   turmaSelecionadaId: number | null = null;
   carregando = false;
   mensagem = '';
@@ -35,12 +44,13 @@ export class PresencaTreinamento implements OnInit {
   confirmandoPresencas = false;
   salvandoPresencas = false;
 
-  constructor(private readonly service: TreinamentoService, private readonly auth: AuthService) {}
+  constructor(private readonly service: TreinamentoService, private readonly auth: AuthService, private readonly funcionariosService: FuncionarioService) {}
 
   ngOnInit(): void {
     this.carregando = true;
-    this.service.turmas().subscribe({
-      next: (linhas) => {
+    forkJoin({linhas:this.service.turmas(),funcionarios:this.funcionariosService.listar()}).subscribe({
+      next: ({linhas,funcionarios}) => {
+        this.funcionarios=funcionarios.map(f=>({id:f.id,nome:f.nome,cpf:f.cpf,cargo:f.cargo ?? '',area:f.setor ?? '',status:f.status==='In'?'Inativo':f.status==='Af'?'Afastado':'Ativo'}));
         const mapa = new Map<number, Turma>();
         for (const l of linhas) {
           const turma = mapa.get(l.id) ?? { id: l.id, nrNome: l.nrNome, data: l.data, horario: l.horario, documentoNome: l.documentoNome, participantes: [] };
@@ -48,7 +58,7 @@ export class PresencaTreinamento implements OnInit {
           mapa.set(l.id, turma);
         }
         this.turmas = [...mapa.values()].sort((a, b) => b.data.localeCompare(a.data));
-        this.turmaSelecionadaId = this.turmas[0]?.id ?? null;
+        if (!this.turmas.some(t=>t.id===this.turmaSelecionadaId)) this.turmaSelecionadaId = null;
         this.carregando = false;
       },
       error: () => { this.mensagem = 'Não foi possível carregar as turmas.'; this.carregando = false; },
@@ -60,7 +70,12 @@ export class PresencaTreinamento implements OnInit {
   get turma(): Turma | null { return this.turmas.find((t) => t.id === this.turmaSelecionadaId) ?? null; }
 
   selecionarTurma(id: number | null): void {
+    if (id === this.turmaSelecionadaId) return;
+    if (this.temAlteracoesPresenca && !window.confirm("Descartar alterações não salvas?")) return;
     this.turmaSelecionadaId = id;
+    this.rascunho=(this.turma?.participantes ?? []).map(p=>({funcionarioId:p.funcionarioId,funcionario:p.funcionario,presente:p.presente}));
+    this.original=this.rascunho.map(p=>({funcionarioId:p.funcionarioId,presente:p.presente}));
+    this.selecionados=new Set(this.rascunho.map(p=>p.funcionarioId));
     this.presencasPendentes.clear();
     this.confirmandoPresencas = false;
     this.limparEstadoDocumento();
@@ -74,7 +89,11 @@ export class PresencaTreinamento implements OnInit {
     return this.presencasPendentes.get(this.chavePresenca(participante)) ?? participante.presente;
   }
 
-  get temAlteracoesPresenca(): boolean { return this.presencasPendentes.size > 0; }
+  get temAlteracoesPresenca(): boolean { const chave=(a:{funcionarioId:number;presente:boolean}[])=>JSON.stringify([...a].map(p=>({funcionarioId:p.funcionarioId,presente:p.presente})).sort((x,y)=>x.funcionarioId-y.funcionarioId)); return chave(this.rascunho)!==chave(this.original); }
+  definirSelecionados(ids:number[]): void { const antigo=new Map(this.rascunho.map(p=>[p.funcionarioId,p])); this.rascunho=ids.map(id=>antigo.get(id) ?? {funcionarioId:id,funcionario:this.funcionarios.find(f=>f.id===id)?.nome ?? '',presente:false}); this.selecionados=new Set(ids); this.seletorAberto=false; }
+  remover(id:number):void { this.rascunho=this.rascunho.filter(p=>p.funcionarioId!==id); this.selecionados=new Set(this.rascunho.map(p=>p.funcionarioId)); }
+  alterar(p:{presente:boolean},presente:boolean):void { p.presente=presente; }
+
 
   limparEstadoDocumento(): void {
     this.documentoMensagem = '';
@@ -170,26 +189,13 @@ export class PresencaTreinamento implements OnInit {
   cancelarSalvarPresencas(): void { this.confirmandoPresencas = false; }
 
   salvarPresencas(): void {
-    const turma = this.turma;
-    if (!turma || !this.temAlteracoesPresenca || this.salvandoPresencas) return;
-    const alteracoes = turma.participantes.flatMap((p) => {
-      const presente = this.presencasPendentes.get(this.chavePresenca(p));
-      return presente === undefined ? [] : [{ participante: p, presente }];
-    });
-    this.salvandoPresencas = true;
-    forkJoin(alteracoes.map(({ participante, presente }) => this.service.atualizarPresenca(turma.id, participante.funcionarioId, presente))).subscribe({
-      next: () => {
-        for (const { participante, presente } of alteracoes) participante.presente = presente;
-        this.presencasPendentes.clear();
-        this.confirmandoPresencas = false;
-        this.salvandoPresencas = false;
-        this.mensagem = 'Presenças atualizadas.';
-      },
-      error: () => {
-        this.salvandoPresencas = false;
-        this.confirmandoPresencas = false;
-        this.mensagem = 'Não foi possível salvar as presenças. Revise e tente novamente.';
-      },
-    });
+    const turma=this.turma; if(!turma || !this.temAlteracoesPresenca || this.salvandoPresencas || !this.podeEditar)return;
+    const participantes=this.rascunho.map(p=>({funcionarioId:p.funcionarioId,presente:p.presente}));
+    this.salvandoPresencas=true; this.mensagem='';
+    this.service.salvarParticipantes(turma.id,participantes,this.original).subscribe({next:()=>{
+      turma.participantes=this.rascunho.map(p=>({...p,id:turma.id,nrNome:turma.nrNome,data:turma.data,horario:turma.horario} as ParticipacaoTreinamento));
+      this.original=participantes.map(p=>({...p}));this.confirmandoPresencas=false;this.salvandoPresencas=false;this.mensagem='Participantes e presenças salvos.';
+    },error:e=>{this.salvandoPresencas=false;this.confirmandoPresencas=false;this.mensagem=e.status===409?'A turma foi alterada por outra pessoa. Recarregue a página antes de salvar.':'Não foi possível salvar os participantes.';}});
   }
+
 }

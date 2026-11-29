@@ -28,6 +28,7 @@ interface TreinamentoRegistro {
   vencimento: string;
   situacao: SituacaoTreinamento;
   participantes: ParticipacaoTreinamento[];
+  horario: string;
 }
 
 @Component({
@@ -46,6 +47,10 @@ export class AlteraTreinamento implements OnInit {
   treinamentoEditando: TreinamentoRegistro | null = null;
   formTreinamento: TreinamentoRegistroModal = this.criarTreinamentoVazio();
   selectedFuncionarioIds = new Set<number>();
+  participantesEdicao: {funcionarioId:number;funcionario:string;presente:boolean}[] = [];
+  originalEdicao: {funcionarioId:number;presente:boolean}[] = [];
+  idsEdicao = new Set<number>(); seletorEdicaoAberto = false; salvandoEdicao = false; erroEdicao = '';
+  dadosTurmaEdicao = {nrId:0,data:'',horario:''}; originalTurmaEdicao = {nrId:0,data:'',horario:''};
 
   funcionarios: FuncionarioTreinamento[] = [];
   carregandoFuncionarios = false;
@@ -173,8 +178,8 @@ export class AlteraTreinamento implements OnInit {
           const vencimentos = itens.filter(p => p.presente && p.validadeMeses > 0).map(p => p.vencimento || this.somarMeses(p.data, p.validadeMeses)).sort();
           const vencimento = vencimentos[0] ?? '';
           return { id, nrId: primeira.nrId, nr: `NR-${String(primeira.nrNumero).padStart(2, '0')}`, treinamento: primeira.nrNome,
-            funcionario: itens.map((item) => item.funcionario).join(', '), aplicacao: primeira.data,
-            vencimento, situacao: this.situacao(vencimento, primeira.nrId), participantes: itens };
+            funcionario: itens.map((item) => item.funcionario).filter(Boolean).join(', '), aplicacao: primeira.data, horario: primeira.horario,
+            vencimento, situacao: this.situacao(vencimento, primeira.nrId), participantes: itens.filter(p => p.funcionarioId != null) };
         });
         this.carregandoTreinamentos = false;
       },
@@ -220,23 +225,34 @@ export class AlteraTreinamento implements OnInit {
 
     this.treinamentoEditando = treinamento;
     this.formTreinamento = { ...treinamento };
+    this.erroEdicao='';
+    this.dadosTurmaEdicao={nrId:treinamento.nrId,data:treinamento.aplicacao,horario:treinamento.horario?.slice(0,5) ?? '08:00'};
+    this.originalTurmaEdicao={...this.dadosTurmaEdicao};
+    this.participantesEdicao=treinamento.participantes.filter(p=>!!p.funcionarioId).map(p=>({funcionarioId:p.funcionarioId,funcionario:p.funcionario,presente:!!p.presente}));
+    this.originalEdicao=this.participantesEdicao.map(p=>({funcionarioId:p.funcionarioId,presente:p.presente}));
+    this.idsEdicao=new Set(this.participantesEdicao.map(p=>p.funcionarioId));
     this.isEditModalOpen = true;
   }
 
   fecharEdicaoTreinamento(): void {
+    if(this.salvandoEdicao)return;
     this.isEditModalOpen = false;
     this.treinamentoEditando = null;
     this.formTreinamento = this.criarTreinamentoVazio();
   }
 
+  selecionarEdicao(ids:number[]): void {
+    const atuais=new Map(this.participantesEdicao.map(p=>[p.funcionarioId,p]));
+    this.participantesEdicao=ids.map(id=>atuais.get(id) ?? {funcionarioId:id,funcionario:this.funcionarios.find(f=>f.id===id)?.nome ?? '',presente:false});
+    this.idsEdicao=new Set(ids);this.seletorEdicaoAberto=false;
+  }
+  removerEdicao(id:number):void { this.selecionarEdicao(this.participantesEdicao.filter(p=>p.funcionarioId!==id).map(p=>p.funcionarioId)); }
   salvarEdicaoTreinamento(): void {
-    if (!this.podeEditarTreinamento || !this.treinamentoEditando) {
-      return;
-    }
-
-    const nr = this.nrs.find((item) => item.id === this.treinamentoEditando!.nrId);
-    if (!nr) { this.mensagem = 'NR não encontrada.'; return; }
-    this.treinamentoService.atualizarValidade(nr, this.mesesEntre(this.formTreinamento.aplicacao, this.formTreinamento.vencimento)).subscribe({next:()=>{this.mensagem='Treinamento atualizado.';this.fecharEdicaoTreinamento();this.carregarTreinamentos();},error:()=>this.mensagem='Não foi possível salvar o treinamento.'});
+    if(!this.podeEditarTreinamento || !this.treinamentoEditando || this.salvandoEdicao)return;
+    if(!this.dadosTurmaEdicao.nrId || !this.dadosTurmaEdicao.data || !this.dadosTurmaEdicao.horario){this.erroEdicao='Informe NR, data e horário.';return;}
+    this.salvandoEdicao=true;this.erroEdicao='';
+    const novo=this.participantesEdicao.map(p=>({funcionarioId:p.funcionarioId,presente:p.presente}));
+    this.treinamentoService.salvarParticipantes(this.treinamentoEditando.id,novo,this.originalEdicao,this.dadosTurmaEdicao,this.originalTurmaEdicao).subscribe({next:()=>{this.salvandoEdicao=false;this.mensagem='Participantes e presenças atualizados.';this.fecharEdicaoTreinamento();this.carregarTreinamentos();},error:e=>{this.salvandoEdicao=false;this.erroEdicao=e.status===409?'A turma foi alterada por outra pessoa. Feche e recarregue antes de salvar.':'Não foi possível salvar os participantes.';}});
   }
 
   abrirModalFuncionarios(): void {

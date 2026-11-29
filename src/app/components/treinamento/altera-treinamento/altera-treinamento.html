@@ -233,9 +233,13 @@
     [isOpen]="isEditModalOpen"
     [formTreinamento]="formTreinamento"
     [situacoes]="situacoes"
+    [participantes]="participantesEdicao" [salvando]="salvandoEdicao" [dadosTurma]="dadosTurmaEdicao" [nrs]="nrs" [erro]="erroEdicao"
+    (selecionar)="seletorEdicaoAberto=true" (remover)="removerEdicao($event)"
     (close)="fecharEdicaoTreinamento()"
     (save)="salvarEdicaoTreinamento()"
   />
+
+  <app-employee-selector-modal [isOpen]="seletorEdicaoAberto" [funcionarios]="funcionarios" [selectedFuncionarioIds]="idsEdicao" titulo="Adicionar funcionários" (close)="seletorEdicaoAberto=false" (save)="selecionarEdicao($event)" />
 
   <app-employee-selector-modal
     [isOpen]="isEmployeeModalOpen"

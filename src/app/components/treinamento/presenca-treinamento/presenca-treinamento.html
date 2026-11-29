@@ -1,4 +1,4 @@
-<section class="treinamento-view">
+<section class="treinamento-view" id="inicio-presenca">
   <div class="page-shell">
   <div class="header-area">
     <div>
@@ -12,19 +12,15 @@
     @if (mensagem) { <div class="form-message" role="alert">{{ mensagem }}</div> }
 
     <div class="panel-heading"><h2>Selecionar turma</h2><p>Escolha a turma para consultar e registrar a presença.</p></div>
-    <div class="field">
-      <label for="turma-presenca">Turma</label>
-      <select id="turma-presenca" class="form-select" [ngModel]="turmaSelecionadaId" (ngModelChange)="selecionarTurma($event)" [disabled]="documentoOcupado || salvandoPresencas">
-        @for (t of turmas; track t.id) {
-          <option [ngValue]="t.id">#{{ t.id }} - {{ t.nrNome }} - {{ t.data | date: 'dd/MM/yyyy' }} {{ t.horario }}</option>
-        }
-      </select>
-    </div>
+    <div class="field"><label for="busca-turma">Buscar turma por ID, NR ou data</label><input id="busca-turma" class="form-control" type="search" [(ngModel)]="busca" placeholder="Digite para pesquisar" /></div>
+    <div class="turmas-lista">@for(t of turmasFiltradas;track t.id){<button class="turma-opcao" type="button" [class.selecionada]="t.id === turmaSelecionadaId" [attr.aria-pressed]="t.id === turmaSelecionadaId" (click)="selecionarTurma(t.id)"><strong>Turma #{{t.id}} · {{t.nrNome}}</strong><span>{{t.data | date:'dd/MM/yyyy'}} · {{t.horario}}</span></button>} @empty {<p>Nenhuma turma encontrada.</p>}</div>
+    <button type="button" class="btn btn-brand" [disabled]="!turma" (click)="irParaEdicao()">Ir para edição e presença</button>
 
   </article>
 
   @if (turma; as t) {
-    <article class="panel turma-panel">
+    <article class="panel turma-panel" id="editar-turma">
+      <button type="button" class="btn btn-soft" (click)="voltarAoInicio()">Voltar ao início da página</button>
       <div class="turma-heading"><div><span class="eyebrow">Turma #{{ t.id }}</span><h2>{{ t.nrNome }}</h2><p><i class="bi bi-calendar-event" aria-hidden="true"></i> {{ t.data | date: 'dd/MM/yyyy' }} · {{ t.horario }}</p></div><span class="participant-count">{{ t.participantes.length }} participante(s)</span></div>
       <section class="document-section" aria-labelledby="documento-turma">
         <h3 id="documento-turma">Documento da turma</h3>
@@ -56,34 +52,15 @@
         @if (documentoMensagem) { <p role="status">{{ documentoMensagem }}</p> }
         @if (documentoErro) { <p role="alert">{{ documentoErro }}</p> }
       </section>
-      <div class="participants-heading"><div><h3 class="presence-title">Participantes</h3><p>Marque os participantes presentes e salve quando concluir.</p></div>
-        @if (podeEditar) {
-          <div class="presence-actions">
-            @if (confirmandoPresencas) {
-              <span>Confirmar o envio das presenças?</span>
-              <button type="button" class="btn btn-sm btn-primary" [disabled]="salvandoPresencas" (click)="salvarPresencas()">{{ salvandoPresencas ? 'Salvando...' : 'Confirmar' }}</button>
-              <button type="button" class="btn btn-sm btn-soft" [disabled]="salvandoPresencas" (click)="cancelarSalvarPresencas()">Cancelar</button>
-            } @else {
-              <button type="button" class="btn btn-sm btn-primary" [disabled]="!temAlteracoesPresenca || salvandoPresencas" (click)="pedirConfirmacaoPresencas()">Salvar presenças</button>
-            }
-          </div>
-        }
+      <div class="participants-heading"><div><h3 class="presence-title">Participantes</h3><p>Altere os participantes e a presença; depois clique em salvar.</p></div>
+        @if (podeEditar) { <div class="presence-actions"><button type="button" class="btn btn-sm btn-soft" (click)="seletorAberto=true" [disabled]="salvandoPresencas">Adicionar funcionários</button><button type="button" class="btn btn-sm btn-primary" (click)="salvarPresencas()" [disabled]="!temAlteracoesPresenca || salvandoPresencas">{{salvandoPresencas ? 'Salvando...' : 'Salvar alterações'}}</button></div> }
       </div>
-      <div class="presence-list">
-      @for (p of t.participantes; track p.funcionarioId) {
-        <label class="presence-person">
-          <input type="checkbox" [checked]="presencaExibida(p)" [disabled]="!podeEditar || salvandoPresencas"
-            (change)="marcar(p, $any($event.target).checked)" />
-          <span class="person-name">{{ p.funcionario }}</span>
-          <span class="presence-status" [class.present]="presencaExibida(p)">{{ presencaExibida(p) ? 'Presente' : 'Não marcado' }}</span>
-        </label>
-      } @empty {
-        <p class="empty-state">Turma sem participantes.</p>
-      }
-      </div>
+      <div class="presence-list">@for(p of rascunho;track p.funcionarioId){<div class="presence-person"><label class="presenca-toggle"><input type="checkbox" role="switch" [checked]="p.presente" [disabled]="!podeEditar || salvandoPresencas" (change)="alterar(p,$any($event.target).checked)" /><span>{{p.presente ? 'Presente' : 'Não marcado'}}</span></label><span class="person-name">{{p.funcionario}}</span>@if(podeEditar){<button class="btn btn-sm btn-outline-danger" type="button" (click)="remover(p.funcionarioId)" [disabled]="salvandoPresencas">Excluir</button>}</div>} @empty {<p class="empty-state">Turma sem participantes.</p>}</div>
+
     </article>
   } @else if (!carregando && !mensagem) {
     <article class="panel empty-state">Nenhuma turma cadastrada.</article>
   }
+  <app-employee-selector-modal [isOpen]="seletorAberto" [funcionarios]="funcionarios" [selectedFuncionarioIds]="selecionados" titulo="Adicionar funcionários" (close)="seletorAberto=false" (save)="definirSelecionados($event)" />
   </div>
 </section>

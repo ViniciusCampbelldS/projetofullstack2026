@@ -36,5 +36,6 @@ export class TreinamentoService {
     return `${this.api}/turmas/${turmaId}/documento`;
   }
 
+  salvarParticipantes(turmaId:number,participantes:{funcionarioId:number;presente:boolean}[],original:{funcionarioId:number;presente:boolean}[],turma?:{nrId:number;data:string;horario:string},originalTurma?:{nrId:number;data:string;horario:string}){return this.http.put<void>(`${this.api}/turmas/${turmaId}/participantes`,{participantes,original,turma,originalTurma});}
   atualizarPresenca(turmaId:number,funcionarioId:number,presente:boolean){return this.http.patch<void>(`${this.api}/turmas/${turmaId}/participantes/${funcionarioId}`,{presente});}
 }
