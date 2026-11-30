@@ -5,6 +5,12 @@
 				<h1>Gerenciar Funcionários</h1>
 				<p>Cadastro, consulta e atualização dos funcionários da empresa.</p>
 			</div>
+			@if (podeGerenciarFuncionarios) {
+				<button class="btn btn-brand" type="button" aria-controls="funcionario-cadastro"
+					[attr.aria-expanded]="formularioVisivel" (click)="formularioVisivel = !formularioVisivel">
+					{{ formularioVisivel ? 'Ocultar cadastro' : 'Mostrar cadastro' }}
+				</button>
+			}
 		</div>
 
 		<!-- Exibe mensagem de erro retornada pela API ou gerada pelo formulário. -->
@@ -29,7 +35,7 @@
 		}
 
 		@if (podeGerenciarFuncionarios) {
-		<div class="funcionario-cadastro-inline">
+		<div id="funcionario-cadastro" class="funcionario-cadastro-inline" [hidden]="!formularioVisivel">
 <section class="funcionario-inline-form" aria-labelledby="funcionario-modal-title">
 	<div class="modal-header">
 		<div>

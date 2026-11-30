@@ -183,9 +183,9 @@ export class GerenciarFuncionarios implements OnInit {
   nrBusca = '';
 
   /*
-   * Controla o modal de cadastro/edição.
+   * Controla a exibição do formulário de cadastro e edição.
    */
-  modalAberto = false;
+  formularioVisivel = false;
 
   /*
    * Controla o modal de alteração de status.
@@ -272,7 +272,7 @@ export class GerenciarFuncionarios implements OnInit {
    */
   get podeGerenciarNrs(){return this.authService.podeEditarTreinamento();}
   get podeGerenciarPerfis(){return ["Administrador","Gerência"].includes(this.authService.obterPerfil());}
-  abrirCatalogoNr(){this.form=this.criarFormVazio();this.modalAberto=true;}
+  abrirCatalogoNr(){this.form=this.criarFormVazio();this.formularioVisivel=true;}
 
   get perfilAtual(): string {
     return this.authService.obterPerfil();
@@ -376,7 +376,7 @@ export class GerenciarFuncionarios implements OnInit {
   }
 
   /*
-   * Abre o modal para cadastrar um novo funcionário.
+   * Limpa o formulário para cadastrar um novo funcionário.
    */
   abrirNovoFuncionario(): void {
     if (!this.podeGerenciarFuncionarios) {
@@ -391,11 +391,11 @@ export class GerenciarFuncionarios implements OnInit {
 
     this.nrBusca = '';
 
-    this.modalAberto = true;
+    this.formularioVisivel = true;
   }
 
   /*
-   * Abre o modal para editar um funcionário existente.
+   * Exibe o formulário para editar um funcionário existente.
    */
   editarFuncionario(funcionario: Funcionario): void {
     if (!this.podeGerenciarFuncionarios) {
@@ -423,7 +423,7 @@ export class GerenciarFuncionarios implements OnInit {
 
     this.nrBusca = '';
 
-    this.modalAberto = true;
+    this.formularioVisivel = true;
   }
 
   /*
@@ -499,15 +499,6 @@ export class GerenciarFuncionarios implements OnInit {
     });
   }
   /*
-   * Fecha o modal de cadastro/edição.
-   */
-  fecharModal(): void {
-    this.modalAberto = false;
-
-    this.nrBusca = '';
-  }
-
-  /*
    * Salva um funcionário novo ou existente.
    */
   salvarFuncionario(): void {
@@ -551,7 +542,7 @@ export class GerenciarFuncionarios implements OnInit {
 
           this.carregando = false;
 
-          this.fecharModal();
+          this.nrBusca = '';
         },
 
         error: (erro) => {
@@ -577,7 +568,7 @@ export class GerenciarFuncionarios implements OnInit {
 
         this.carregando = false;
 
-        this.fecharModal();
+        this.nrBusca = '';
       },
 
       error: (erro) => {
