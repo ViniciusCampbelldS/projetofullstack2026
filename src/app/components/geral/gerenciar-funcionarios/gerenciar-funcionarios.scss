@@ -1,6 +1,6 @@
 @use "../../../../styles/shared" as shared;
 @include shared.page-shell(".funcionarios-page", calc(100vh - 230px));
-@include shared.surface-card(".stat-card", ".filter-box", ".list-card", ".funcionario-modal");
+@include shared.surface-card(".stat-card", ".filter-box", ".list-card", ".funcionario-inline-form");
 
 .modal-header h2,
 .section-title h2 {
@@ -227,17 +227,10 @@
 	background: rgba(21, 37, 54, 0.45);
 }
 
-.funcionario-modal {
-	position: fixed;
-	top: 50%;
-	left: 50%;
-	z-index: 1001;
-	width: min(760px, calc(100vw - 32px));
-	max-height: calc(100vh - 32px);
+.funcionario-inline-form {
 	display: flex;
 	flex-direction: column;
-	overflow: hidden;
-	transform: translate(-50%, -50%);
+	min-width: 0;
 }
 
 .status-modal {

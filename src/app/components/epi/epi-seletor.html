@@ -5,6 +5,11 @@
       <app-busca-epi [modoCadastro]="true"></app-busca-epi>
     }
     @if (activeSstView === 'busca') {
+      @defer (when podeCadastrarFuncionario) {
+        @if (podeCadastrarFuncionario) {
+          <app-gerenciar-funcionarios class="mb-3" [somenteCadastro]="true"></app-gerenciar-funcionarios>
+        }
+      }
       <app-epi-status></app-epi-status>
       <app-busca-epi>
 	  </app-busca-epi>

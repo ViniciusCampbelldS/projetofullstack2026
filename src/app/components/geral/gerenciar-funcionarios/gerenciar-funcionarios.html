@@ -1,11 +1,14 @@
-<section class="funcionarios-page">
+<section [class.funcionarios-page]="!somenteCadastro">
 	<div class="page-shell">
+		@if (!somenteCadastro) {
 		<div class="header-area">
 			<div>
 				<h1>Gerenciar Funcionários</h1>
 				<p>Cadastro, consulta e atualização dos funcionários da empresa.</p>
 			</div>
 		</div>
+
+		}
 
 		<!-- Exibe mensagem de erro retornada pela API ou gerada pelo formulário. -->
 		@if (erro) {
@@ -30,7 +33,7 @@
 
 		@if (podeGerenciarFuncionarios) {
 		<div class="funcionario-cadastro-inline">
-<section class="funcionario-modal funcionario-inline-form" aria-labelledby="funcionario-modal-title">
+<section class="funcionario-inline-form" aria-labelledby="funcionario-modal-title">
 	<div class="modal-header">
 		<div>
 			<h2 id="funcionario-modal-title">
@@ -119,7 +122,7 @@
 <div class="modal-footer">
 		<button class="btn btn-soft" type="button" (click)="abrirNovoFuncionario()">Limpar</button>
 
-		<button class="btn btn-brand" type="button" (click)="salvarFuncionario()">
+		<button class="btn btn-brand" type="button" [disabled]="somenteCadastro && carregando" (click)="salvarFuncionario()">
 			<i class="bi bi-check-lg"></i>
 			Salvar funcionário
 		</button>
@@ -128,6 +131,7 @@
 		</div>
 		}
 
+		@if (!somenteCadastro) {
 		<div class="stats-grid">
 			<article class="stat-card">
                 <span class="stat-icon orange"><i class="bi bi-calendar-x"></i></span>
@@ -245,6 +249,7 @@
               @if (!funcionariosFiltrados.length) { <p class="empty-state">Nenhum funcionário encontrado.</p> }
             </div>
 		</article>
+		}
 	</div>
 </section>
 
