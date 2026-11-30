@@ -5,13 +5,6 @@
 				<h1>Gerenciar Funcionários</h1>
 				<p>Cadastro, consulta e atualização dos funcionários da empresa.</p>
 			</div>
-
-			<button class="btn btn-brand" type="button" [disabled]="!podeGerenciarFuncionarios"
-				[title]="!podeGerenciarFuncionarios ? 'Perfil Operário possui apenas visualização' : ''"
-				(click)="abrirNovoFuncionario()">
-				<i class="bi bi-person-plus-fill"></i>
-				Novo funcionário
-			</button>
 		</div>
 
 		<!-- Exibe mensagem de erro retornada pela API ou gerada pelo formulário. -->
@@ -32,6 +25,106 @@
 		@if (carregando) {
 		<div class="alert alert-info" role="status">
 			Carregando funcionários...
+		</div>
+		}
+
+		@if (podeGerenciarFuncionarios) {
+		<div class="funcionario-cadastro-inline">
+<section class="funcionario-modal funcionario-inline-form" aria-labelledby="funcionario-modal-title">
+	<div class="modal-header">
+		<div>
+			<h2 id="funcionario-modal-title">
+				{{ funcionarioEditandoId ? 'Editar funcionário' : 'Novo funcionário' }}
+			</h2>
+		</div>
+
+		<button class="btn btn-soft" type="button" (click)="abrirNovoFuncionario()">Limpar formulário</button>
+	</div>
+
+	<div class="modal-body">
+		<div class="row g-3">
+			<div class="col-md-8">
+				<label class="form-label" for="nome">Nome</label>
+				<input id="nome" class="form-control" type="text" [(ngModel)]="form.nome" />
+			</div>
+
+			<div class="col-md-4">
+				<label class="form-label" for="email">E-mail</label><input id="email" class="form-control" type="email" [(ngModel)]="form.email" />
+<label class="form-label" for="cpf">CPF</label>
+				<input id="cpf" class="form-control" type="text" [(ngModel)]="form.cpf" />
+			</div>
+
+			<div class="col-md-4">
+				<label class="form-label" for="setor">Setor</label>
+				<input id="setor" class="form-control" type="text" list="sugestoes-setores" placeholder="Ex.: Compras" [(ngModel)]="form.setor" />
+                <datalist id="sugestoes-setores">@for (setor of setores; track setor) { <option [value]="setor"></option> }</datalist>
+			</div>
+
+			<div class="col-md-4">
+				<label class="form-label" for="cargo">Cargo</label>
+				<input id="cargo" class="form-control" type="text" list="sugestoes-cargos" placeholder="Ex.: Metalúrgico I" [(ngModel)]="form.cargo" />
+                <datalist id="sugestoes-cargos">@for (cargo of cargos; track cargo) { <option [value]="cargo"></option> }</datalist>
+			</div>
+
+			<div class="col-md-4">
+				<label class="form-label" for="perfil">Perfil de acesso</label>
+				<select id="perfil" [disabled]="!podeGerenciarPerfis" class="form-select" [(ngModel)]="form.perfil">
+					@for (perfil of perfis; track perfil) {
+					<option [value]="perfil">{{ perfil }}</option>
+					}
+				</select>
+			</div>
+		</div>
+
+		<div class="nr-panel">
+			<strong>NRs necessárias para a função</strong>
+			@if (nrCarregando) {
+			<small role="status">Carregando catálogo de NRs...</small>
+			}
+			@if (nrErroCarregamento) {
+			<div class="alert alert-danger" role="alert">{{ nrErroCarregamento }}</div>
+			}
+
+			<div class="nr-search">
+				<input id="nr-busca" class="form-control" type="text" placeholder="Digite para buscar uma NR"
+					[(ngModel)]="nrBusca" />
+
+				@if (nrOptionsFiltradas.length > 0) {
+				<div class="nr-suggestions">
+					@for (nr of nrOptionsFiltradas; track nr.id) {
+					<button class="nr-suggestion" type="button" (click)="selecionarNr(nr)">
+						{{ nr.nome }}
+					</button>
+					}
+				</div>
+				}
+			</div>
+
+			<div class="nr-list selected">
+				@for (nr of form.nrs; track nr) {
+				<button class="nr-chip" type="button" (click)="removerNr(nr)" [attr.aria-label]="'Remover ' + nr">
+					<span>{{ nr }}</span>
+					<i class="bi bi-x-lg"></i>
+				</button>
+				}
+				@empty {
+				<small>Nenhuma NR selecionada.</small>
+				}
+			</div>
+
+		</div>
+	</div>
+
+	@if(podeGerenciarPerfis && funcionarioEditandoId!==null){<section><label for="senha-inicial">Definir senha (8 a 72 caracteres)</label><input id="senha-inicial" type="password" [(ngModel)]="senhaInicial" minlength="8" maxlength="72" autocomplete="new-password"/><button type="button" (click)="definirSenha()" [disabled]="senhaInicial.length<8">Definir senha</button><p role="status">{{erroSenha}}</p></section>}
+<div class="modal-footer">
+		<button class="btn btn-soft" type="button" (click)="abrirNovoFuncionario()">Limpar</button>
+
+		<button class="btn btn-brand" type="button" (click)="salvarFuncionario()">
+			<i class="bi bi-check-lg"></i>
+			Salvar funcionário
+		</button>
+	</div>
+</section>
 		</div>
 		}
 
@@ -155,109 +248,6 @@
 	</div>
 </section>
 
-@if (modalAberto) {
-<div class="modal-backdrop" (click)="fecharModal()"></div>
-
-<section class="funcionario-modal" role="dialog" aria-modal="true" aria-labelledby="funcionario-modal-title">
-	<div class="modal-header">
-		<div>
-			<h2 id="funcionario-modal-title">
-				{{ funcionarioEditandoId ? 'Editar funcionário' : 'Novo funcionário' }}
-			</h2>
-		</div>
-
-		<button class="icon-button" type="button" (click)="fecharModal()" aria-label="Fechar">
-			<i class="bi bi-x-lg"></i>
-		</button>
-	</div>
-
-	<div class="modal-body">
-		<div class="row g-3">
-			<div class="col-md-8">
-				<label class="form-label" for="nome">Nome</label>
-				<input id="nome" class="form-control" type="text" [(ngModel)]="form.nome" />
-			</div>
-
-			<div class="col-md-4">
-				<label class="form-label" for="email">E-mail</label><input id="email" class="form-control" type="email" [(ngModel)]="form.email" />
-<label class="form-label" for="cpf">CPF</label>
-				<input id="cpf" class="form-control" type="text" [(ngModel)]="form.cpf" />
-			</div>
-
-			<div class="col-md-4">
-				<label class="form-label" for="setor">Setor</label>
-				<input id="setor" class="form-control" type="text" list="sugestoes-setores" placeholder="Ex.: Compras" [(ngModel)]="form.setor" />
-                <datalist id="sugestoes-setores">@for (setor of setores; track setor) { <option [value]="setor"></option> }</datalist>
-			</div>
-
-			<div class="col-md-4">
-				<label class="form-label" for="cargo">Cargo</label>
-				<input id="cargo" class="form-control" type="text" list="sugestoes-cargos" placeholder="Ex.: Metalúrgico I" [(ngModel)]="form.cargo" />
-                <datalist id="sugestoes-cargos">@for (cargo of cargos; track cargo) { <option [value]="cargo"></option> }</datalist>
-			</div>
-
-			<div class="col-md-4">
-				<label class="form-label" for="perfil">Perfil de acesso</label>
-				<select id="perfil" [disabled]="!podeGerenciarPerfis" class="form-select" [(ngModel)]="form.perfil">
-					@for (perfil of perfis; track perfil) {
-					<option [value]="perfil">{{ perfil }}</option>
-					}
-				</select>
-			</div>
-		</div>
-
-		<div class="nr-panel">
-			<strong>NRs necessárias para a função</strong>
-			@if (nrCarregando) {
-			<small role="status">Carregando catálogo de NRs...</small>
-			}
-			@if (nrErroCarregamento) {
-			<div class="alert alert-danger" role="alert">{{ nrErroCarregamento }}</div>
-			}
-
-			<div class="nr-search">
-				<input id="nr-busca" class="form-control" type="text" placeholder="Digite para buscar uma NR"
-					[(ngModel)]="nrBusca" />
-
-				@if (nrOptionsFiltradas.length > 0) {
-				<div class="nr-suggestions">
-					@for (nr of nrOptionsFiltradas; track nr.id) {
-					<button class="nr-suggestion" type="button" (click)="selecionarNr(nr)">
-						{{ nr.nome }}
-					</button>
-					}
-				</div>
-				}
-			</div>
-
-			<div class="nr-list selected">
-				@for (nr of form.nrs; track nr) {
-				<button class="nr-chip" type="button" (click)="removerNr(nr)" [attr.aria-label]="'Remover ' + nr">
-					<span>{{ nr }}</span>
-					<i class="bi bi-x-lg"></i>
-				</button>
-				}
-				@empty {
-				<small>Nenhuma NR selecionada.</small>
-				}
-			</div>
-
-		</div>
-	</div>
-
-	@if(podeGerenciarPerfis && funcionarioEditandoId!==null){<section><label for="senha-inicial">Definir senha (8 a 72 caracteres)</label><input id="senha-inicial" type="password" [(ngModel)]="senhaInicial" minlength="8" maxlength="72" autocomplete="new-password"/><button type="button" (click)="definirSenha()" [disabled]="senhaInicial.length<8">Definir senha</button><p role="status">{{erroSenha}}</p></section>}
-<div class="modal-footer">
-		<button class="btn btn-soft" type="button" (click)="fecharModal()">
-			Cancelar
-		</button>
-
-		<button class="btn btn-brand" type="button" (click)="salvarFuncionario()">
-			<i class="bi bi-check-lg"></i>
-			Salvar funcionário
-		</button>
-	</div>
-</section>
-}
 
 @if (modalStatusAberto && funcionarioStatusSelecionado) {
 <div class="modal-backdrop" (click)="fecharModalStatus()"></div>
