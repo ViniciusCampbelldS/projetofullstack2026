@@ -207,6 +207,15 @@
 @keyframes login-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .login-loading-spinner { animation: none; } }
 
-.login-loading { background: repeating-linear-gradient(135deg,#003d6c 0 30px,#dce5ec 30px 60px,#1996d0 60px 90px,#dce5ec 90px 120px,#e27425 120px 150px,#dce5ec 150px 180px); }
+.login-loading {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--mar-azul-escuro) 0 30px, #7f7f7f 30px 60px,
+    var(--mar-azul-medio) 60px 90px, #7f7f7f 90px 120px,
+    var(--mar-azul-claro) 120px 150px, #7f7f7f 150px 180px,
+    var(--mar-laranja-escuro) 180px 210px, #7f7f7f 210px 240px,
+    var(--mar-laranja-claro) 240px 270px, #7f7f7f 270px 300px
+  );
+}
 .login-loading picture { display: block; margin: auto; }
 .login-loading img { display: block; max-width: min(80vw, 360px); max-height: 80vh; object-fit: contain; }

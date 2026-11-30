@@ -128,7 +128,7 @@ tbody tr:nth-child(even) {
 
 .status.warning {
   background: #fff0dc;
-  color: #c86713;
+  color: var(--mar-laranja-escuro);
 }
 
 .status.danger {

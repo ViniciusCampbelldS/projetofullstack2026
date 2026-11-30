@@ -9,7 +9,10 @@
           <h2>{{ evento.acao }} <small>{{ evento.criadoEm | date:'dd/MM/yyyy HH:mm' }}</small></h2>
           <ul>
             @for (campo of campos(evento); track campo) {
-              <li>{{ campo }}: @if (evento.antes) { {{ texto(evento.antes[campo]) }} → } {{ texto(evento.depois?.[campo]) }}</li>
+              <li><strong class="campo">{{ campo }}:</strong>
+                @if (evento.antes) { <span class="valor">{{ texto(evento.antes[campo]) }}</span> → }
+                <span class="valor">{{ texto(evento.depois?.[campo]) }}</span>
+              </li>
             }
           </ul>
         </article>

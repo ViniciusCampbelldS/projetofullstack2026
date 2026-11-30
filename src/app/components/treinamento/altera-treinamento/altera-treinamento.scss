@@ -128,7 +128,7 @@
 
 .form-control:focus,
 .form-select:focus {
-  border-color: #0b5f8f;
+  border-color: var(--mar-azul-medio);
 }
 
 .actions {
@@ -331,9 +331,9 @@ tbody tr:nth-child(even) {
   }
 }
 
-.stat-card:nth-child(1) .stat-icon { color: #006aa7; background: #e4f1f8; }
+.stat-card:nth-child(1) .stat-icon { color: var(--mar-azul-medio); background: #e4f1f8; }
 .stat-card:nth-child(2) .stat-icon { color: #168553; background: #e5f3eb; }
-.stat-card:nth-child(3) .stat-icon { color: #d46b08; background: #fff0df; }
+.stat-card:nth-child(3) .stat-icon { color: var(--mar-laranja-escuro); background: #fff0df; }
 .stat-card:nth-child(4) .stat-icon { color: #d83048; background: #fce9ed; }
 
 @include shared.tabela-lateral(".table-container > table", 10);
@@ -360,10 +360,10 @@ tbody tr:nth-child(even) {
 .stat-ok { background: #eff9f3; border-color: #bee3cd; }
 .stat-warning { background: #fff7ec; border-color: #f5d4a8; }
 .stat-danger { background: #fff2f3; border-color: #f1c2c8; }
-.stat-total .stat-icon { color: #26659b; background: #deedf6; }
+.stat-total .stat-icon { color: var(--mar-azul-medio); background: #deedf6; }
 .stat-warning .stat-icon { color: #a64e00; background: #ffead0; }
 .stat-danger .stat-icon { color: #b42335; background: #f9dfe2; }
 
 .stat-ok .stat-icon { color: #167347; background: #d9f0e2; }
 .nr-options { width: max(100%, 320px); max-width: min(460px, 90vw); max-height: 340px; }
-.nr-options input[type="checkbox"] { width: 19px; height: 19px; flex: 0 0 19px; accent-color: #26659b; }
+.nr-options input[type="checkbox"] { width: 19px; height: 19px; flex: 0 0 19px; accent-color: var(--mar-azul-medio); }

@@ -31,7 +31,7 @@
 <nav class="table-actions mt-3" aria-label="Paginação de EPIs">
   <label for="epi-linhas">Linhas por página</label>
   <select id="epi-linhas" [ngModel]="linhasPorPagina" (ngModelChange)="linhasPorPagina = $event; pagina = 0">
-    @for (quantidade of [10, 25, 50, 100]; track quantidade) { <option [ngValue]="quantidade">{{ quantidade }}</option> }
+    @for (quantidade of [20, 50, 100]; track quantidade) { <option [ngValue]="quantidade">{{ quantidade }}</option> }
   </select>
   <button type="button" class="btn btn-sm btn-soft" [disabled]="pagina === 0" (click)="pagina = pagina - 1">Anterior</button>
   <span>Página {{ pagina + 1 }} de {{ totalPaginas }} · {{ resultados.length }} EPIs</span>

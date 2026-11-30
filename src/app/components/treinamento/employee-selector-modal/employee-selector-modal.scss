@@ -34,7 +34,7 @@
 .modal-header h3 {
   margin: 6px 0 0;
   font-size: 21px;
-  color: #0a3e63;
+  color: var(--mar-azul-escuro);
 }
 
 .close-btn {
@@ -97,7 +97,7 @@
 }
 
 .modal-table thead {
-  background: #0b4e79;
+  background: var(--mar-azul-escuro);
 }
 
 .modal-table thead th {
@@ -130,7 +130,7 @@
 .modal-table input[type="checkbox"] {
   width: 22px;
   height: 22px;
-  accent-color: #0b5f8f;
+  accent-color: var(--mar-azul-medio);
   cursor: pointer;
 }
 

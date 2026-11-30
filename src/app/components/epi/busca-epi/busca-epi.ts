@@ -104,7 +104,7 @@ export class BuscaEpi implements OnInit {
 
   epis: BuscaEpiRow[] = [];
   resultados: BuscaEpiRow[] = [];
-  linhasPorPagina = 10;
+  linhasPorPagina = 20;
   pagina = 0;
   get totalPaginas(): number { return Math.max(1, Math.ceil(this.resultados.length / this.linhasPorPagina)); }
   get resultadosDaPagina(): BuscaEpiRow[] {
