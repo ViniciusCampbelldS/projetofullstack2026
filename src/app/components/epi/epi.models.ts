@@ -1,4 +1,6 @@
 export interface EmployeeEpi {
+  vencimento?: string;
+  diasAviso?: number;
  objectKey?:string;
   ca: string;
   name: string;

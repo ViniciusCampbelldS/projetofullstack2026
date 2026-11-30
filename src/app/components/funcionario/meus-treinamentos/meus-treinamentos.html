@@ -1,51 +1,33 @@
-@if (erro) { <p role="alert">{{erro}}</p> }
-@if (carregando) { <p role="status">Carregando treinamentos...</p> }
 <section class="training-dashboard">
-  <div class="training-heading">
-    <div>
-      <h2>Meus treinamentos</h2>
-      <p class="training-description">
-        Consulte as NRs vinculadas ao seu cadastro e acompanhe vencimentos para manter a regularidade.
-      </p>
-    </div>
-  </div>
-
-  <section class="panel trainings-card" id="meus-treinamentos">
-    <div class="section-header">
-      <div>
-        <h3>Treinamentos obrigatórios</h3>
-        <p class="section-description">Status atualizado de validade por NR.</p>
-      </div>
-      <span class="item-count">{{ carregando || erro ? '—' : employeeTrainings.length }} treinamentos</span>
-    </div>
-
-    <div class="training-table-wrapper">
-      <table class="training-table">
-        <thead>
-          <tr>
-            <th>Código da NR</th>
-            <th>Situação</th>
-            <th>Data do treinamento</th>
-            <th>Data do vencimento</th>
-          </tr>
-        </thead>
-        <tbody>
-          @if (!carregando && !erro && employeeTrainings.length === 0) { <tr><td colspan="4">Nenhum treinamento registrado.</td></tr> }
-          @for (treinamento of employeeTrainings; track treinamento.id) {
-            <tr>
-              <td><span class="nr-badge">{{ treinamento.nr }}</span></td>
-              <td>
-                <span class="status-badge" [class]="'status-badge ' + classeTreinamento(treinamento)">
-                  <span class="status-dot"></span>
-                  {{ situacaoTreinamento(treinamento) }}
-                </span>
-              </td>
-              <td>{{ treinamento.trainingDate }}</td>
-              <td>{{ treinamento.dueDate }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  </section>
+  <header class="training-heading"><h2>Meus treinamentos</h2></header>
+  @if (carregando) { <p role="status">Carregando treinamentos...</p> }
+  @else if (erro) { <p role="alert">{{ erro }}</p> }
+  @else {
+    @for (grupo of grupos; track grupo.nrId) {
+      <section class="panel trainings-card mb-3">
+        <div class="section-header">
+          <h3>{{ grupo.nr }} · {{ grupo.nome }}</h3>
+          <span class="item-count">{{ grupo.exigida ? 'Exigida para sua função' : 'Não exigida para sua função' }}</span>
+        </div>
+        @if (grupo.turmas.length === 0) {
+          <p>Nenhum treinamento registrado para esta NR obrigatória. Informe um funcionário do TST.</p>
+        } @else {
+          <div class="training-table-wrapper"><table class="training-table">
+            <thead><tr><th>Data do treinamento</th><th>Vencimento</th><th>Validade</th><th>Aviso prévio</th><th>Situação</th></tr></thead>
+            <tbody>
+              @for (treinamento of grupo.turmas; track treinamento.id) {
+                <tr>
+                  <td>{{ treinamento.trainingDate || '—' }}</td>
+                  <td>{{ treinamento.dueDate || '—' }}</td>
+                  <td>{{ treinamento.validadeMeses != null ? treinamento.validadeMeses + ' meses' : 'Sem vencimento' }}</td>
+                  <td>{{ treinamento.diasAviso }} dias</td>
+                  <td><span class="status-badge" [ngClass]="classeTreinamento(treinamento)">{{ situacaoTreinamento(treinamento) }}</span></td>
+                </tr>
+              }
+            </tbody>
+          </table></div>
+        }
+      </section>
+    } @empty { <p>Nenhuma NR exigida ou treinamento registrado.</p> }
+  }
 </section>

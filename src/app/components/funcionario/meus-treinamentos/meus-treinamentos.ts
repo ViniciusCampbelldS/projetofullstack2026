@@ -4,11 +4,15 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 
 interface EmployeeTraining {
-  id: number;
+  id: number | null;
+  nrId: number;
+  exigida: boolean;
   nr: string;
   trainingDate: string;
   dueDate: string;
   diasAviso:number;
+  validadeMeses?: number | null;
+  nome?: string;
   presente:boolean;
 }
 
@@ -23,7 +27,20 @@ export class MeusTreinamentos {
   employeeTrainings:EmployeeTraining[]=[];
   erro='';
   carregando=true;
-  constructor(http:HttpClient){http.get<Array<{id:number;nr:string;data:string;vencimento:string;diasAviso:number;presente:boolean}>>(`${environment.apiUrl}/portal/treinamentos`).subscribe({next:items=>{const br=(value:string)=>value?value.split('-').reverse().join('/'):'';this.employeeTrainings=items.map(t=>({id:t.id,nr:t.nr,trainingDate:br(t.data),dueDate:br(t.vencimento),diasAviso:t.diasAviso,presente:t.presente}));this.carregando=false;},error:()=>{this.erro='Não foi possível carregar seus treinamentos.';this.carregando=false;}});}
+  constructor(http:HttpClient){http.get<Array<{id:number|null;nrId:number;exigida:boolean;nr:string;nome?:string;validadeMeses?:number|null;data:string|null;vencimento:string|null;diasAviso:number;presente:boolean}>>(`${environment.apiUrl}/portal/meus-treinamentos`).subscribe({next:items=>{const br=(value:string|null)=>value?value.split('-').reverse().join('/'):'';this.employeeTrainings=items.map(t=>({id:t.id,nrId:t.nrId,exigida:t.exigida,nr:t.nr,nome:t.nome,validadeMeses:t.validadeMeses,trainingDate:br(t.data),dueDate:br(t.vencimento),diasAviso:t.diasAviso,presente:t.presente}));this.carregando=false;},error:()=>{this.erro='Não foi possível carregar seus treinamentos.';this.carregando=false;}});}
+
+  get grupos() {
+    const grupos = new Map<number, { nrId: number; nr: string; nome?: string; exigida: boolean; turmas: EmployeeTraining[] }>();
+    for (const item of this.employeeTrainings) {
+      let grupo = grupos.get(item.nrId);
+      if (!grupo) {
+        grupo = { nrId: item.nrId, nr: item.nr, nome: item.nome, exigida: item.exigida, turmas: [] };
+        grupos.set(item.nrId, grupo);
+      }
+      if (item.id !== null) grupo.turmas.push(item);
+    }
+    return [...grupos.values()].filter(grupo => grupo.exigida || grupo.turmas.length > 0);
+  }
 
   situacaoTreinamento(treinamento: EmployeeTraining): string {
     if(!treinamento.presente)return 'Não realizado';

@@ -206,3 +206,7 @@
 
 @keyframes login-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .login-loading-spinner { animation: none; } }
+
+.login-loading { background: repeating-linear-gradient(135deg,#003d6c 0 30px,#dce5ec 30px 60px,#1996d0 60px 90px,#dce5ec 90px 120px,#e27425 120px 150px,#dce5ec 150px 180px); }
+.login-loading picture { display: block; margin: auto; }
+.login-loading img { display: block; max-width: min(80vw, 360px); max-height: 80vh; object-fit: contain; }

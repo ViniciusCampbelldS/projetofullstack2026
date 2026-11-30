@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 
-export interface HistoricoComentario { texto: string; criadoEm: string; }
+export interface HistoricoComentario { texto: string; criadoEm: string; autorNome?: string | null; }
 export interface HistoricoEvento {
   id: number; autorId: number | null; autorNome: string | null; criadoEm: string;
   areaDoSite: string; registroId: number; acao: string; numeroNr?: number | null; funcionarioNome?: string | null;

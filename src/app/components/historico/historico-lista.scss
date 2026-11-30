@@ -18,7 +18,7 @@ tbody tr:hover { background: #edf7fb; box-shadow: inset 4px 0 var(--mar-laranja-
 .detalhe { display: inline; line-height: 2.1; overflow-wrap: anywhere; }
 .campo { display: inline-block; padding: 1px 7px; border: 1px solid #3C95CD; border-radius: 6px; background: #26659B; color: white; font-weight: 700; }
 .campo + .valor { margin-left: .4em; }
-.valor { text-decoration: underline; text-decoration-color: #D7762F; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.valor { color: #D7762F; }
 .detalhe + .detalhe { margin-left: .35em; }
 
 @media (max-width: 620px) { .detalhe { display: block; } .detalhe + .detalhe { margin-left: 0; } }

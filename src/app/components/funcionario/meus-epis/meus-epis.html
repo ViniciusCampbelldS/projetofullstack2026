@@ -38,6 +38,8 @@
               <div class="epi-meta">
                 <span><small>CA</small>{{ epi.ca }}</span>
                 <span><small>Data da entrega</small>{{ epi.deliveredAt }}</span>
+                <span><small>Vencimento</small>{{ epi.vencimento || '—' }}</span>
+                @if (epi.diasAviso != null) { <span><small>Aviso prévio</small>{{ epi.diasAviso }} dias</span> }
               </div>
             </div>
 

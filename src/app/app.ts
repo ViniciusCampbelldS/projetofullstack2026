@@ -12,6 +12,7 @@ import { NotificacaoService, EpiMonitorado, RegraAviso } from './services/notifi
 import { AuthService } from './services/auth/auth';
 import { TreinamentoService, ParticipacaoTreinamento, TreinamentoPortal } from './services/treinamento.service';
 import { FuncionarioService } from './services/funcionario.service';
+import { environment } from '../environments/environment';
 import { forkJoin } from 'rxjs';
 
 @Component({
@@ -56,6 +57,7 @@ export class App {
     private readonly treinamentoService: TreinamentoService,
     private readonly funcionarioService: FuncionarioService,
   ) {
+    void fetch(`${environment.apiUrl}/health`, { cache: 'no-store' }).catch(() => {});
     if (this.authService.podeVerAdministracao()) this.notificacaoService.carregarRegrasAviso().subscribe({
       error: () => {
         this.erroConfiguracaoAviso = 'Não foi possível carregar as regras de aviso.';

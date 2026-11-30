@@ -2,6 +2,7 @@ import {Subject, timer, of, switchMap, catchError, distinctUntilChanged, finaliz
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 // EpiRequest é usado para cadastrar um único EPI.
 // EpiCreateRequest fica reservado para cadastro em lote.
 // Importa os modelos utilizados no cadastro individual/em lote e na edição.
@@ -55,7 +56,7 @@ interface BuscaEpiRow {
 @Component({
   selector: 'app-busca-epi',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [RouterLink, CommonModule, FormsModule],
   templateUrl: './busca-epi.html',
   styleUrl: './busca-epi.scss',
 })
@@ -103,6 +104,13 @@ export class BuscaEpi implements OnInit {
 
   epis: BuscaEpiRow[] = [];
   resultados: BuscaEpiRow[] = [];
+  linhasPorPagina = 10;
+  pagina = 0;
+  get totalPaginas(): number { return Math.max(1, Math.ceil(this.resultados.length / this.linhasPorPagina)); }
+  get resultadosDaPagina(): BuscaEpiRow[] {
+    const inicio = this.pagina * this.linhasPorPagina;
+    return this.resultados.slice(inicio, inicio + this.linhasPorPagina);
+  }
   exportMessage = '';
   modalDescarteAberto = false;
   modalEdicaoAberto = false;
@@ -225,7 +233,6 @@ export class BuscaEpi implements OnInit {
       // O input type="date" fornece yyyy-MM-dd.
       // Não converter para dd/MM/yyyy.
       vencimento: this.form.validade,
-      // Um EPI recém-cadastrado não está substituído.
       substituido: false,
       // Cadastra inicialmente sem vincular funcionários.
       funcionarioIds: [],
@@ -304,6 +311,7 @@ export class BuscaEpi implements OnInit {
 	}
 
   aplicarFiltros(): void {
+    this.pagina = 0;
     if(this.modoCadastro){this.resultados=[...this.epis];return;}
     const nomeFiltro = this.normalizarTexto(this.form.nome);
     const caFiltro = this.normalizarTexto(this.form.ca);

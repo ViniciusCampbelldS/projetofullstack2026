@@ -21,7 +21,7 @@ export class EpiService {
 	// Endpoint principal dos EPIs.
 	private readonly apiEpis = `${environment.apiUrl}/epis`;
 
- meusEpis(){return this.http.get<Array<{id:number;ca:number;nome:string;vencimento:string;substituido:boolean}>>(`${environment.apiUrl}/portal/epis`);}
+ meusEpis(){return this.http.get<Array<{id:number;ca:number;nome:string;vencimento:string;dataEntrega?:string;diasAviso?:number;substituido:boolean}>>(`${environment.apiUrl}/portal/epis`);}
  relatar(epiId:number,situacao:string,comentario:string){return this.http.post<void>(`${environment.apiUrl}/portal/relatos`,{epiId,situacao,comentario});}
 
  sugestoes(ca:string){return this.http.get<Array<{ca:number;nome:string}>>(`${this.apiEpis}/sugestoes`,{params:{ca}});}

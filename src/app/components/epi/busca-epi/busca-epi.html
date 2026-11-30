@@ -1,5 +1,6 @@
 <section class="epi-view"><div class="page-shell">
 <div class="header-area"><div><h1>{{modoCadastro?'Cadastro/Recebimento de EPI':'Busca de EPI'}}</h1><p>{{modoCadastro?'Cadastre cada unidade física recebida.':'Consulte objetos físicos, responsáveis e validade.'}}</p></div></div>
+@if (!modoCadastro && podeEditar) { <a class="btn btn-brand" routerLink="/epi/cadastro">Cadastrar EPIs</a> }
 @if(erro){<p class="alert alert-danger" role="alert">{{erro}} <button type="button" (click)="carregarEpis()">Tentar novamente</button></p>}
 @if(exportMessage){<p role="status" class="alert alert-info">{{exportMessage}}</p>}
 <div class="panel cadastro-panel"><div class="row g-3">
@@ -24,9 +25,18 @@
 <article class="list-card"><h2>{{modoCadastro?'Unidades cadastradas':'Resultados'}}</h2>
 <div class="export-actions">@for(formato of ['pdf','xlsx','xml','odf'];track formato){<button class="btn btn-sm btn-outline-brand" type="button" (click)="exportarRelatorio($any(formato))">{{formato.toUpperCase()}}</button>}</div>
 <div class="table-responsive" tabindex="0" role="region" aria-label="Tabela de EPIs; role para ver outras colunas"><table class="table table-hover align-middle epi-table"><thead><tr><th>ID</th><th>Funcionário</th><th>EPI</th><th>CA</th><th>Situação</th><th>Ações</th><th>Validade</th></tr></thead><tbody>
-@for(item of resultados;track item.id){<tr><td>{{item.id}}</td><td>{{item.funcionario}}</td><td>{{item.nome}}</td><td>{{item.ca}}</td><td>{{item.status}} @if(item.dataDescarte){<small> · {{item.dataDescarte | date:'dd/MM/yyyy'}} — {{item.motivoDescarte}} · Responsável #{{item.responsavelDescarteId}}</small>}</td><td><div class="table-actions"><button type="button" class="btn btn-sm btn-outline-brand" [disabled]="!podeEditar||!!item.dataDescarte||!!item.substituido" (click)="abrirEdicao(item)">Editar</button><button type="button" class="btn btn-sm btn-outline-brand" [disabled]="!podeEditar||!!item.dataDescarte||!!item.substituido||!item.funcionarioIds?.length" (click)="abrirSubstituicao(item)">Substituir</button><button type="button" class="btn btn-sm btn-danger-brand" [disabled]="!podeEditar||!!item.dataDescarte" (click)="abrirDescarte(item)">Descartar</button></div></td><td>{{item.vencimento}}</td></tr>}
+@for(item of resultadosDaPagina;track item.id){<tr><td>{{item.id}}</td><td>{{item.funcionario}}</td><td>{{item.nome}}</td><td>{{item.ca}}</td><td>{{item.status}} @if(item.dataDescarte){<small> · {{item.dataDescarte | date:'dd/MM/yyyy'}} — {{item.motivoDescarte}} · Responsável #{{item.responsavelDescarteId}}</small>}</td><td><div class="table-actions"><button type="button" class="btn btn-sm btn-outline-brand" [disabled]="!podeEditar||!!item.dataDescarte||!!item.substituido" (click)="abrirEdicao(item)">Editar</button><button type="button" class="btn btn-sm btn-outline-brand" [disabled]="!podeEditar||!!item.dataDescarte||!!item.substituido||!item.funcionarioIds?.length" (click)="abrirSubstituicao(item)">Substituir</button><button type="button" class="btn btn-sm btn-danger-brand" [disabled]="!podeEditar||!!item.dataDescarte" (click)="abrirDescarte(item)">Descartar</button></div></td><td>{{item.vencimento}}</td></tr>}
 @empty{<tr><td colspan="7">Nenhum EPI encontrado.</td></tr>}
-</tbody></table></div></article>
+</tbody></table></div>
+<nav class="table-actions mt-3" aria-label="Paginação de EPIs">
+  <label for="epi-linhas">Linhas por página</label>
+  <select id="epi-linhas" [ngModel]="linhasPorPagina" (ngModelChange)="linhasPorPagina = $event; pagina = 0">
+    @for (quantidade of [10, 25, 50, 100]; track quantidade) { <option [ngValue]="quantidade">{{ quantidade }}</option> }
+  </select>
+  <button type="button" class="btn btn-sm btn-soft" [disabled]="pagina === 0" (click)="pagina = pagina - 1">Anterior</button>
+  <span>Página {{ pagina + 1 }} de {{ totalPaginas }} · {{ resultados.length }} EPIs</span>
+  <button type="button" class="btn btn-sm btn-soft" [disabled]="pagina + 1 >= totalPaginas" (click)="pagina = pagina + 1">Próxima</button>
+</nav></article>
 </div></section>
 @if (modalEdicaoAberto && itemEditando) {
 	<div class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="edicao-epi-title" (click)="fecharModais()">
