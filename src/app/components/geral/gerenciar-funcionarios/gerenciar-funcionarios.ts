@@ -191,6 +191,16 @@ export class GerenciarFuncionarios implements OnInit {
    * Controla o modal de alteração de status.
    */
   modalStatusAberto = false;
+  confirmacaoExclusaoAberta = false; segundosExclusao = 3;
+  private contadorExclusao?: ReturnType<typeof setInterval>;
+  abrirConfirmacaoExclusao(): void {
+    if (!this.funcionarioStatusSelecionado || this.carregando) return;
+    this.pararContadorExclusao(); this.segundosExclusao = 3; this.confirmacaoExclusaoAberta = true;
+    this.contadorExclusao = setInterval(() => { if (--this.segundosExclusao <= 0) this.pararContadorExclusao(); }, 1000);
+  }
+  fecharConfirmacaoExclusao(): void { if (this.carregando) return; this.confirmacaoExclusaoAberta = false; this.pararContadorExclusao(); }
+  private pararContadorExclusao(): void { if (this.contadorExclusao) clearInterval(this.contadorExclusao); this.contadorExclusao = undefined; }
+  ngOnDestroy(): void { this.pararContadorExclusao(); }
 
   /*
    * ID do funcionário atualmente sendo editado.
@@ -442,6 +452,7 @@ export class GerenciarFuncionarios implements OnInit {
    * Fecha o modal de status.
    */
   fecharModalStatus(): void {
+    this.fecharConfirmacaoExclusao();
     this.modalStatusAberto = false;
 
     this.funcionarioStatusSelecionado = null;
@@ -587,14 +598,7 @@ export class GerenciarFuncionarios implements OnInit {
       return;
     }
 
-    /*
-     * Confirmação simples para evitar exclusões acidentais.
-     */
-    const confirmar = window.confirm(`Deseja realmente excluir ${funcionario.nome}?`);
-
-    if (!confirmar) {
-      return;
-    }
+    if (!this.confirmacaoExclusaoAberta || this.segundosExclusao > 0 || this.carregando || this.funcionarioStatusSelecionado?.id !== funcionario.id) return;
 
     this.limparMensagens();
 
@@ -607,6 +611,7 @@ export class GerenciarFuncionarios implements OnInit {
         this.sucesso = 'Funcionário excluído com sucesso.';
 
         this.carregando = false;
+        this.fecharModalStatus();
       },
 
       error: (erro) => {

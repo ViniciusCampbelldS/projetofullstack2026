@@ -456,3 +456,5 @@
 .filtro-opcoes { position: absolute; z-index: 10; top: 100%; left: 0; width: max(100%, 320px); max-width: min(460px, 85vw); max-height: 340px; overflow: auto; padding: 12px; display: grid; gap: 8px; border: 1px solid var(--mar-line); border-radius: 8px; background: white; box-shadow: var(--mar-shadow-soft); }
 .filtro-opcoes label { display: flex; align-items: center; gap: 9px; cursor: pointer; }
 .filtro-opcoes input { width: 19px; height: 19px; flex: 0 0 19px; accent-color: #26659b; }
+
+.exclusao-backdrop{position:fixed;inset:0;z-index:1002;background:#15253680}.exclusao-modal{z-index:1003}

@@ -146,7 +146,6 @@
                   <tr><th scope="row">Ações</th>@for (f of funcionariosFiltrados; track f.id) { <td><div class="table-actions">
                     <button class="btn btn-sm btn-outline-brand" type="button" [disabled]="!podeGerenciarFuncionarios" (click)="editarFuncionario(f)"><i class="bi bi-pencil-fill"></i> Editar</button>
                     <button class="btn btn-sm btn-soft action-status-button" type="button" [disabled]="!podeGerenciarFuncionarios" (click)="abrirModalStatus(f)"><i class="bi bi-sliders"></i> Alterar situação</button>
-                    <button class="btn btn-sm btn-outline-danger" type="button" [disabled]="!podeGerenciarFuncionarios || carregando" (click)="excluirFuncionario(f)"><i class="bi bi-trash-fill"></i> Excluir</button>
                   </div></td> }</tr>
                 </tbody>
               </table>
@@ -288,6 +287,7 @@
 			</button>
 			}
 		</div>
+        <button class="btn btn-outline-danger" type="button" [disabled]="carregando" (click)="abrirConfirmacaoExclusao()">Excluir funcionário</button>
 	</div>
 
 	<div class="modal-footer">
@@ -300,5 +300,14 @@
 			Salvar alteração
 		</button>
 	</div>
+</section>
+}
+
+@if (confirmacaoExclusaoAberta && funcionarioStatusSelecionado; as f) {
+<div class="exclusao-backdrop"></div>
+<section class="status-modal exclusao-modal" role="alertdialog" aria-modal="true" aria-labelledby="exclusao-titulo">
+  <div class="modal-header"><h2 id="exclusao-titulo">Excluir funcionário?</h2></div>
+  <div class="modal-body"><p>Recomendamos alterar a situação de {{f.nome}} para inativo, preservando seu histórico.</p></div>
+  <div class="modal-footer"><button class="btn btn-soft" type="button" [disabled]="carregando" (click)="fecharConfirmacaoExclusao()">Cancelar</button><button class="btn btn-danger" type="button" [disabled]="segundosExclusao > 0 || carregando" (click)="excluirFuncionario(f)">Confirmar exclusão{{segundosExclusao > 0 ? ' (' + segundosExclusao + 's)' : ''}}</button></div>
 </section>
 }

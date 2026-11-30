@@ -11,10 +11,10 @@
     @if (carregando) { <div class="form-message" role="status">Carregando turmas...</div> }
     @if (mensagem) { <div class="form-message" role="alert">{{ mensagem }}</div> }
 
-    <div class="panel-heading"><h2>Selecionar turma</h2><p>Escolha a turma para consultar e registrar a presença.</p></div>
+    <div class="panel-heading"><h2>Selecionar turma</h2><div class="selecao-acoes"><p>Escolha a turma para consultar e registrar a presença.</p><button type="button" class="btn btn-brand" [disabled]="!turma" (click)="irParaEdicao()">Ir para edição e presença</button></div></div>
     <div class="field"><label for="busca-turma">Buscar turma por ID, NR ou data</label><input id="busca-turma" class="form-control" type="search" [(ngModel)]="busca" placeholder="Digite para pesquisar" /></div>
     <div class="turmas-lista">@for(t of turmasFiltradas;track t.id){<button class="turma-opcao" type="button" [class.selecionada]="t.id === turmaSelecionadaId" [attr.aria-pressed]="t.id === turmaSelecionadaId" (click)="selecionarTurma(t.id)"><strong>Turma #{{t.id}} · {{t.nrNome}}</strong><span>{{t.data | date:'dd/MM/yyyy'}} · {{t.horario}}</span></button>} @empty {<p>Nenhuma turma encontrada.</p>}</div>
-    <button type="button" class="btn btn-brand" [disabled]="!turma" (click)="irParaEdicao()">Ir para edição e presença</button>
+
 
   </article>
 
