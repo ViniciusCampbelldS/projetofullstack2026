@@ -21,6 +21,8 @@ export class NrService {
 		return this.http.put<Nr>(`${this.apiNrs}/${id}`, request);
 	}
 
+	    vinculados(id:number) { return this.http.get<number[]>(`${this.apiNrs}/${id}/funcionarios`); }
+    salvarVinculos(id:number,funcionarios:number[],original:number[]) { return this.http.put<void>(`${this.apiNrs}/${id}/funcionarios`,{funcionarios,original}); }
 	excluir(id: number): Observable<void> {
 		return this.http.delete<void>(`${this.apiNrs}/${id}`);
 	}

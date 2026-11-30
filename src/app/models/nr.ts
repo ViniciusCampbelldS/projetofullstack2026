@@ -3,10 +3,12 @@ export interface Nr {
 	numero: number;
 	nome: string;
   validadeMeses?: number | null;
+  diasAviso?: number;
 }
 
 export interface NrRequest {
  numero: number;
 	nome: string;
   validadeMeses?: number | null;
+  diasAviso?: number;
 }

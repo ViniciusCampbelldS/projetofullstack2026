@@ -327,5 +327,5 @@ export class AlteraTreinamento implements OnInit {
 
   private somarMeses(data: string, meses: number): string { const d=new Date(`${data}T12:00:00`);d.setMonth(d.getMonth()+meses);return d.toISOString().slice(0,10); }
   private mesesEntre(inicio:string,fim:string):number { const a=new Date(`${inicio}T12:00:00`),b=new Date(`${fim}T12:00:00`);return Math.max(1,(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth()); }
-  private situacao(vencimento:string,nrId:number):SituacaoTreinamento { if(!vencimento)return 'Em dia';const data=new Date(`${vencimento}T12:00:00`);if(Number.isNaN(data.getTime()))return 'Em dia';const hoje=new Date();hoje.setHours(0,0,0,0);data.setHours(0,0,0,0);const dias=Math.floor((data.getTime()-hoje.getTime())/86400000);return dias<0?'Vencido':dias<=this.notificacaoService.obterDiasAviso(String(nrId),true)?'Proximo do vencimento':'Em dia'; }
+  private situacao(vencimento:string,nrId:number):SituacaoTreinamento { if(!vencimento)return 'Em dia';const data=new Date(`${vencimento}T12:00:00`);if(Number.isNaN(data.getTime()))return 'Em dia';const hoje=new Date();hoje.setHours(0,0,0,0);data.setHours(0,0,0,0);const dias=Math.floor((data.getTime()-hoje.getTime())/86400000);return dias<0?'Vencido':dias<=(this.nrs.find(n=>n.id===nrId)?.diasAviso ?? 30)?'Proximo do vencimento':'Em dia'; }
 }

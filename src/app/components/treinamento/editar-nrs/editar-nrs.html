@@ -4,7 +4,7 @@
 <section class="panel"><h2>Nova NR</h2><div class="nr-form">
 <label>Número<input type="number" class="form-control" min="0" step="1" [(ngModel)]="numero" [disabled]="!podeEditar" /></label>
 <label>Nome<input class="form-control" maxlength="250" [(ngModel)]="nome" [disabled]="!podeEditar" /></label>
-<label>Validade em meses<input type="number" class="form-control" min="0.01" step="any" [(ngModel)]="validade" [disabled]="!podeEditar" /></label></div>
+<label>Validade em meses<input type="number" class="form-control" min="0.01" step="any" [(ngModel)]="validade" [disabled]="!podeEditar" /></label><label>Dias de aviso prévio<input type="number" class="form-control" min="0" step="1" [(ngModel)]="diasAviso" [disabled]="!podeEditar" /></label></div>
 <div class="actions"><button class="btn btn-brand" type="button" (click)="salvar()" [disabled]="!podeEditar || salvando">Salvar</button></div></section>
 <section class="panel"><h2>NRs cadastradas</h2><label for="pesquisar-nrs">Pesquisar por número ou nome</label><input id="pesquisar-nrs" class="form-control" type="search" [(ngModel)]="busca" />
 @if(carregando){<p role="status">Carregando NRs...</p>}
@@ -14,13 +14,24 @@
       <div class="nr-edit"><div class="nr-form">
         <label>Número<input type="number" class="form-control" min="0" step="1" [(ngModel)]="e.numero" [disabled]="salvando" /></label>
         <label>Nome<input class="form-control" maxlength="250" [(ngModel)]="e.nome" [disabled]="salvando" /></label>
-        <label>Validade em meses<input type="number" class="form-control" min="0.01" step="any" [(ngModel)]="e.validade" [disabled]="salvando" /></label>
+        <label>Validade em meses<input type="number" class="form-control" min="0.01" step="any" [(ngModel)]="e.validade" [disabled]="salvando" /></label><label>Dias de aviso prévio<input type="number" class="form-control" min="0" step="1" [(ngModel)]="e.diasAviso" [disabled]="salvando" /></label>
       </div><div class="actions"><button class="btn btn-brand" type="button" (click)="salvarEdicao()" [disabled]="salvando">Salvar</button><button class="btn btn-soft" type="button" (click)="cancelar()" [disabled]="salvando">Cancelar</button></div></div>
     } @else {
-      <div><strong>NR {{n.numero}} — {{n.nome}}</strong><small>Validade: {{n.validadeMeses ?? '—'}} meses</small></div>
-      <div class="actions"><button class="btn btn-sm btn-soft" type="button" [disabled]="!podeEditar || salvando" (click)="editar(n)">Editar</button><button class="btn btn-sm btn-outline-danger" type="button" [disabled]="!podeEditar || salvando" (click)="excluir(n)">Excluir</button></div>
+      <div><strong>NR {{n.numero}} — {{n.nome}}</strong><small>Validade: {{n.validadeMeses ?? '—'}} meses · Aviso: {{n.diasAviso ?? 30}} dias</small></div>
+      <div class="actions"><button class="btn btn-sm btn-soft" type="button" [disabled]="!podeEditar || salvando" (click)="abrirFuncionarios(n)">Funcionários</button><button class="btn btn-sm btn-soft" type="button" [disabled]="!podeEditar || salvando" (click)="editar(n)">Editar</button><button class="btn btn-sm btn-outline-danger" type="button" [disabled]="!podeEditar || salvando" (click)="excluir(n)">Excluir</button></div>
     }
   </article>
 } @empty { @if(!carregando){<p>Nenhuma NR encontrada.</p>} }
 </section>
 </div></section>
+@if(nrVinculos; as nr) {
+<div class="vinculos-overlay"><div class="vinculos-modal" role="dialog" aria-modal="true" aria-label="Funcionários vinculados">
+<h2>Funcionários — NR {{nr.numero}}: {{nr.nome}}</h2>
+@if(carregandoVinculos){<p>Carregando...</p>} @else {
+@if(erro){<p role="alert">{{erro}}</p>}
+@for(f of vinculados;track f.id){<div class="nr-row"><span>{{f.nome}}</span><button class="btn btn-soft" type="button" (click)="removerVinculo(f.id)">Desvincular</button></div>} @empty {<p>Nenhum funcionário vinculado.</p>}
+<div class="actions"><button class="btn btn-soft" type="button" (click)="seletorAberto=true">Adicionar funcionários</button><button class="btn btn-soft" type="button" (click)="idsVinculos.clear()">Desvincular todos</button></div>
+<div class="actions"><button class="btn btn-brand" type="button" [disabled]="salvando" (click)="salvarVinculos()">Salvar</button><button class="btn btn-soft" type="button" [disabled]="salvando" (click)="nrVinculos=null">Cancelar</button></div>
+}</div></div>
+<app-employee-selector-modal [isOpen]="seletorAberto" [funcionarios]="todosFuncionarios" [selectedFuncionarioIds]="idsVinculos" (close)="seletorAberto=false" (save)="definirVinculos($event)" />
+}

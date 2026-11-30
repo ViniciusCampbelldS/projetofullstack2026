@@ -19,7 +19,7 @@ export class MeusEpis {
   erro = "";
   carregandoEpis = true;
   selectedEpi: EmployeeEpi | null = null;
-  reportState = 'Distante do vencimento';
+  reportState = 'Substituição imediata';
   selectedReportImages: string[] = [];
   selectedReportFileNames: string[] = [];
   reportComment = '';
@@ -47,7 +47,7 @@ export class MeusEpis {
   abrirModal(epi: EmployeeEpi): void {
     this.limparImagensSelecionadas();
     this.selectedEpi = epi;
-    this.reportState = 'Distante do vencimento';
+    this.reportState = 'Substituição imediata';
     this.reportComment = '';
     this.reportSent = false;
   }
@@ -56,7 +56,7 @@ export class MeusEpis {
     this.limparImagensSelecionadas();
     this.selectedEpi = null;
     this.reportComment = '';
-    this.reportState = 'Distante do vencimento';
+    this.reportState = 'Substituição imediata';
   }
 
   onReportImages(event: Event): void {

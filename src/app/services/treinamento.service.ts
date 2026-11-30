@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 
-export interface NrTreinamento { id:number; numero:number; nome:string; validadeMeses:number|null; }
+export interface NrTreinamento { id:number; numero:number; nome:string; validadeMeses:number|null; diasAviso?:number; }
 export interface TurmaTreinamento { id:number; nrId:number; data:string; horario:string; }
 export interface ParticipacaoTreinamento extends TurmaTreinamento { nrNome:string; nrNumero:number; validadeMeses:number; funcionarioId:number; funcionario:string; presente:boolean; vencimento?:string|null; documentoNome?:string|null; }
 export interface TreinamentoPortal { id:number; nr:string; nome?:string; data:string; vencimento:string; diasAviso:number; presente:boolean; }
