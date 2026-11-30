@@ -1,19 +1,18 @@
 <section class="epi-view"><div class="page-shell">
 <div class="header-area"><div><h1>{{modoCadastro?'Cadastro/Recebimento de EPI':'Busca de EPI'}}</h1><p>{{modoCadastro?'Cadastre cada unidade física recebida.':'Consulte objetos físicos, responsáveis e validade.'}}</p></div></div>
-@if (!modoCadastro && podeEditar) { <a class="btn btn-brand" routerLink="/epi/cadastro">Cadastrar EPIs</a> }
 @if(erro){<p class="alert alert-danger" role="alert">{{erro}} <button type="button" (click)="carregarEpis()">Tentar novamente</button></p>}
 @if(exportMessage){<p role="status" class="alert alert-info">{{exportMessage}}</p>}
 <div class="panel cadastro-panel"><div class="row g-3">
-<div class="col-md-6"><label for="epi-ca">CA</label><input id="epi-ca" class="form-control" inputmode="numeric" autocomplete="off" [(ngModel)]="form.ca" (ngModelChange)="alterarCa()" (keydown)="navegarSugestoes($event)" role="combobox" [attr.aria-expanded]="sugestoesCa.length>0" aria-controls="ca-sugestoes" aria-autocomplete="list" [attr.aria-activedescendant]="indiceSugestao>=0?'ca-sugestao-'+indiceSugestao:null"/>
+<div class="col-md-6"><label [for]="prefixoCampos + 'ca'">CA</label><input [id]="prefixoCampos + 'ca'" class="form-control" inputmode="numeric" autocomplete="off" [(ngModel)]="form.ca" (ngModelChange)="alterarCa()" (keydown)="navegarSugestoes($event)" role="combobox" [attr.aria-expanded]="sugestoesCa.length>0" [attr.aria-controls]="sugestoesCa.length ? prefixoCampos + 'ca-sugestoes' : null" aria-autocomplete="list" [attr.aria-activedescendant]="indiceSugestao>=0?prefixoCampos+'ca-sugestao-'+indiceSugestao:null"/>
  @if(carregandoSugestoes){<small role="status">Buscando CA...</small>}
  @if(erroSugestoes){<small role="alert">{{erroSugestoes}}</small> <button type="button" class="btn btn-sm btn-soft" (click)="tentarConsultarCa()">Tentar novamente</button>}
- @if(sugestoesCa.length){<div id="ca-sugestoes" role="listbox" aria-label="Sugestões de CA">@for(s of sugestoesCa;track s.ca+'-'+s.nome;let i=$index){<button class="btn btn-soft w-100 text-start" type="button" role="option" [id]="'ca-sugestao-'+i" [attr.aria-selected]="i===indiceSugestao" (click)="selecionarSugestao(s)">{{s.ca}} — {{s.nome}}</button>}</div>}
+ @if(sugestoesCa.length){<div [id]="prefixoCampos + 'ca-sugestoes'" role="listbox" aria-label="Sugestões de CA">@for(s of sugestoesCa;track s.ca+'-'+s.nome;let i=$index){<button class="btn btn-soft w-100 text-start" type="button" role="option" [id]="prefixoCampos+'ca-sugestao-'+i" [attr.aria-selected]="i===indiceSugestao" (click)="selecionarSugestao(s)">{{s.ca}} — {{s.nome}}</button>}</div>}
  <small>Para um CA cadastrado, o nome é preenchido automaticamente.</small>
 </div>
-<div class="col-md-6"><label for="epi-nome">Nome do EPI</label><input id="epi-nome" class="form-control" [(ngModel)]="form.nome" (ngModelChange)="aplicarFiltros()" [readonly]="nomeDoCaBloqueado" maxlength="600"/></div>
-<div class="col-md-6"><label for="epi-lote">Lote</label><input id="epi-lote" class="form-control" [(ngModel)]="form.lote" (ngModelChange)="aplicarFiltros()" maxlength="20"/></div>
-<div class="col-md-6"><label for="epi-validade">Validade</label><input id="epi-validade" class="form-control" type="date" [(ngModel)]="form.validade" (ngModelChange)="aplicarFiltros()"/></div>
-@if(modoCadastro){<div class="col-md-6"><label for="epi-quantidade">Quantidade recebida</label><input id="epi-quantidade" class="form-control" type="number" min="1" max="1000" step="1" [(ngModel)]="form.quantidade"/><small>Cada unidade recebe seu próprio ID.</small></div>}
+<div class="col-md-6"><label [for]="prefixoCampos + 'nome'">Nome do EPI</label><input [id]="prefixoCampos + 'nome'" class="form-control" [(ngModel)]="form.nome" (ngModelChange)="aplicarFiltros()" [readonly]="nomeDoCaBloqueado" maxlength="600"/></div>
+<div class="col-md-6"><label [for]="prefixoCampos + 'lote'">Lote</label><input [id]="prefixoCampos + 'lote'" class="form-control" [(ngModel)]="form.lote" (ngModelChange)="aplicarFiltros()" maxlength="20"/></div>
+<div class="col-md-6"><label [for]="prefixoCampos + 'validade'">Validade</label><input [id]="prefixoCampos + 'validade'" class="form-control" type="date" [(ngModel)]="form.validade" (ngModelChange)="aplicarFiltros()"/></div>
+@if(modoCadastro){<div class="col-md-6"><label [for]="prefixoCampos + 'quantidade'">Quantidade recebida</label><input [id]="prefixoCampos + 'quantidade'" class="form-control" type="number" min="1" max="1000" step="1" [(ngModel)]="form.quantidade"/><small>Cada unidade recebe seu próprio ID.</small></div>}
 @else {
 <div class="col-md-6"><label for="filter-funcionario">Funcionário</label><input id="filter-funcionario" class="form-control" [(ngModel)]="form.funcionario" (ngModelChange)="aplicarFiltros()"/></div>
 <div class="col-md-6"><label for="filter-situacao">Situação</label><input id="filter-situacao" class="form-control" [(ngModel)]="form.situacao" (ngModelChange)="aplicarFiltros()"/></div>
@@ -21,6 +20,7 @@
 }
 <div class="col-12 table-actions"><button class="btn btn-soft" type="button" (click)="limpar()" [disabled]="salvando">Limpar</button>@if(modoCadastro){<button class="btn btn-brand" type="button" [disabled]="!podeSalvar||!podeEditar||salvando" (click)="salvarEpi()">{{salvando?'Salvando...':'Salvar EPI'}}</button>}</div>
 </div></div>
+@if (!somenteFormulario) {
 @if(carregando){<p role="status">Carregando EPIs...</p>}
 <article class="list-card"><h2>{{modoCadastro?'Unidades cadastradas':'Resultados'}}</h2>
 <div class="export-actions">@for(formato of ['pdf','xlsx','xml','odf'];track formato){<button class="btn btn-sm btn-outline-brand" type="button" (click)="exportarRelatorio($any(formato))">{{formato.toUpperCase()}}</button>}</div>
@@ -37,6 +37,7 @@
   <span>Página {{ pagina + 1 }} de {{ totalPaginas }} · {{ resultados.length }} EPIs</span>
   <button type="button" class="btn btn-sm btn-soft" [disabled]="pagina + 1 >= totalPaginas" (click)="pagina = pagina + 1">Próxima</button>
 </nav></article>
+}
 </div></section>
 @if (modalEdicaoAberto && itemEditando) {
 	<div class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="edicao-epi-title" (click)="fecharModais()">

@@ -2,13 +2,12 @@ import {Subject, timer, of, switchMap, catchError, distinctUntilChanged, finaliz
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 // EpiRequest é usado para cadastrar um único EPI.
 // EpiCreateRequest fica reservado para cadastro em lote.
 // Importa os modelos utilizados no cadastro individual/em lote e na edição.
 import { EpiCreateRequest, EpiRequest, EpiResponse, EpiUpdateRequest } from '../../../models/epi';
 import { EpiService } from '../../..//services/epi.service';
-import { Component, OnInit, effect, inject, Input, DestroyRef } from '@angular/core';
+import { Component, OnInit, effect, inject, Input, DestroyRef, output } from '@angular/core';
 import { NotificacaoService, EpiMonitorado } from '../../../services/notificacao';
 import { AuthService } from '../../../services/auth/auth';
 
@@ -56,12 +55,19 @@ interface BuscaEpiRow {
 @Component({
   selector: 'app-busca-epi',
   standalone: true,
-  imports: [RouterLink, CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './busca-epi.html',
   styleUrl: './busca-epi.scss',
 })
 export class BuscaEpi implements OnInit {
   @Input() modoCadastro=false;
+  @Input() somenteFormulario = false;
+  readonly episCadastrados = output<void>();
+
+  get prefixoCampos(): string {
+    return this.somenteFormulario ? 'cadastro-epi-' : 'epi-';
+  }
+
   salvando=false;
   carregando=false;
   sugestoesCa:Array<{ca:number;nome:string}>=[];
@@ -172,7 +178,9 @@ export class BuscaEpi implements OnInit {
   }
 
   ngOnInit(): void {
-    this.carregarEpis();
+    if (!this.somenteFormulario) {
+      this.carregarEpis();
+    }
   }
 
   async exportarRelatorio(formato: 'pdf' | 'odf' | 'xlsx' | 'xml'): Promise<void> {
@@ -261,22 +269,14 @@ export class BuscaEpi implements OnInit {
       // Executado quando o cadastro for concluído.
       next: (response) => {// A resposta em lote contém a propriedade "items".
         // Cada item é um EpiResponse individual.
-        const novosEpis =
-          response.items.map(
-            (epi) => this.mapearEpiParaLinha(epi)
-          );
-
-        // Insere os novos registros no início da lista.
-        this.epis = [
-          ...novosEpis,
-          ...this.epis,
-        ];
-
-        // Recalcula os status de vencimento.
-        this.recalcularStatuses();
-
-        // Atualiza os resultados exibidos.
-        this.aplicarFiltros();
+        if (this.somenteFormulario) {
+          this.episCadastrados.emit();
+        } else {
+          const novosEpis = response.items.map(epi => this.mapearEpiParaLinha(epi));
+          this.epis = [...novosEpis, ...this.epis];
+          this.recalcularStatuses();
+          this.aplicarFiltros();
+        }
 
         // Limpa o formulário após o sucesso.
         this.limparCadastro();
@@ -305,6 +305,8 @@ export class BuscaEpi implements OnInit {
 	}
 
 	limpar(): void {
+		this.caBusca.next('');
+		this.caSelecionado = '';
 		this.form = this.criarFormVazio();
 		this.resultados = [...this.epis];
 		this.exportMessage = '';

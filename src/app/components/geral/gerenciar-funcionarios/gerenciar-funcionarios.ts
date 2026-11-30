@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../services/auth/auth';
 // Importa o serviço que faz as requisições para a API Java.
@@ -45,8 +45,6 @@ interface FuncionarioForm {
   styleUrl: './gerenciar-funcionarios.scss',
 })
 export class GerenciarFuncionarios implements OnInit {
-  @Input() somenteCadastro = false;
-
   /*
    * Injeta o serviço responsável pela comunicação
    * com a API Java.
@@ -238,9 +236,7 @@ export class GerenciarFuncionarios implements OnInit {
   ngOnInit(): void {
     this.carregarFuncionarios();
     this.carregarNrs();
-    if (!this.somenteCadastro) {
-      this.carregarIndicadores();
-    }
+    this.carregarIndicadores();
   }
 
   /*
@@ -577,9 +573,6 @@ export class GerenciarFuncionarios implements OnInit {
       next: (funcionario) => {
         this.funcionarios = [...this.funcionarios, this.normalizarFuncionario(funcionario)];
 
-        if (this.somenteCadastro) {
-          this.form = this.criarFormVazio();
-        }
         this.sucesso = 'Funcionário cadastrado com sucesso.';
 
         this.carregando = false;

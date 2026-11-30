@@ -7,14 +7,13 @@ import { HistóricoAltEpi } from './historico-alt-epi/historico-alt-epi';
 import { EpiStatus } from './epi-status/epi-status';
 
 import { AuthService } from '../../services/auth/auth';
-import { GerenciarFuncionarios } from '../geral/gerenciar-funcionarios/gerenciar-funcionarios';
 
 type SstView = 'busca' | 'cadastro' | 'entrega' | 'historico';
 
 @Component({
   selector: 'app-epi-seletor',
   standalone: true,
-  imports: [CommonModule, RouterModule, BuscaEpi, EpiStatus, EntregaEpi, HistóricoAltEpi, GerenciarFuncionarios],
+  imports: [CommonModule, RouterModule, BuscaEpi, EpiStatus, EntregaEpi, HistóricoAltEpi],
   templateUrl: './epi-seletor.html',
   styleUrl: './epi-seletor.scss',
 })
@@ -23,8 +22,8 @@ export class EpiSeletor implements OnInit {
 
   private readonly auth = inject(AuthService);
 
-  get podeCadastrarFuncionario(): boolean {
-    return this.auth.podeCadastrarFuncionario();
+  get podeCadastrarEpi(): boolean {
+    return this.auth.podeEditarEpi();
   }
 
   constructor(private readonly route: ActivatedRoute) {}

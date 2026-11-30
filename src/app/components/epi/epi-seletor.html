@@ -5,14 +5,14 @@
       <app-busca-epi [modoCadastro]="true"></app-busca-epi>
     }
     @if (activeSstView === 'busca') {
-      @defer (when podeCadastrarFuncionario) {
-        @if (podeCadastrarFuncionario) {
-          <app-gerenciar-funcionarios class="mb-3" [somenteCadastro]="true"></app-gerenciar-funcionarios>
-        }
+      @if (podeCadastrarEpi) {
+        <div class="mb-3">
+          <app-busca-epi [modoCadastro]="true" [somenteFormulario]="true"
+            (episCadastrados)="busca.carregarEpis()"></app-busca-epi>
+        </div>
       }
       <app-epi-status></app-epi-status>
-      <app-busca-epi>
-	  </app-busca-epi>
+      <app-busca-epi #busca></app-busca-epi>
     }
 
     @if (activeSstView === 'entrega') {
