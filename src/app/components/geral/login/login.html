@@ -1,14 +1,14 @@
 @if (entrando) {
-  <section class="login-loading" role="status" aria-live="polite" aria-label="Entrando no sistema">
-    <picture aria-hidden="true">
-      <source media="(prefers-reduced-motion: reduce)" srcset="/logo-mar.svg">
-      <img class="login-loading-video" src="/onda-mar.gif" alt="">
-    </picture>
-    <span class="visually-hidden">Entrando no sistema...</span>
+  <section class="login-loading" role="status" aria-live="polite" aria-label="Carregando o MAR">
+    <div class="login-loading-card" aria-hidden="true">
+      <div class="login-loading-wave"></div>
+      <span class="login-loading-text">Carregando o MAR</span>
+    </div>
+    <span class="visually-hidden">Carregando o MAR</span>
   </section>
 } @else {
 <section class="login-page"><div class="login-panel">
-<img src="/logo-mar.svg" alt="MAR Metalúrgica"/><h1>Acessar o sistema</h1>
+<img src="/img/logo.png" alt="MAR Metalúrgica"/><h1>Acessar o sistema</h1>
 <form class="login-form" (ngSubmit)="entrar()">
 <label for="login">CPF ou e-mail</label><input id="login" name="login" [(ngModel)]="cpf" autocomplete="username" required/>
 <label for="senha">Senha</label><input id="senha" name="senha" type="password" [(ngModel)]="senha" autocomplete="current-password" required/>
